@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TC Mobile — Container Transport Mockups</title>
+<link rel="stylesheet" href="../assets/mockup-shared.css">
+<link rel="stylesheet" href="../assets/tc-app.css">
+</head>
+<body>
+
+<div class="mk-topbar">
+  <a class="back" href="../index.html">← All mockups</a>
+  <h1>Container Transport — Mobile App</h1>
+  <div class="mk-tags">
+    <span class="mk-tag accent">TC side</span>
+    <span class="mk-tag">Mobile · 390px</span>
+    <span class="mk-tag">V1 workflow</span>
+    <span class="mk-tag">Phase 2</span>
+  </div>
+</div>
+
+<div class="mk-container">
+
+  <p class="mk-intro">
+    The <strong>theme camp lead's</strong> container journey — from registering a container to a bundled Yoco
+    payment and tracking delivery through build week. Unlocked by approved registration (mobile screen 19 of the
+    <a href="../tc/registration.html">registration flow</a>). Uses DHA's two containers: <strong>DHA-1</strong>
+    (6&nbsp;m, stored free at Quaggafontein, good standing) and <strong>DHA-2</strong> (12&nbsp;m, at Danie's Yard).
+    Mirrors <a href="../../flows/container-transport-tc-admin.html">the click-by-click flow doc</a>.
+  </p>
+
+  <div class="mk-note">
+    <strong>Model note:</strong> the flow is <strong>request → assign</strong>, not direct booking. Camps
+    <em>request</em> a preferred slot and pay; after the deadline AB runs an assignment (see the
+    <a href="../admin/containers.html">admin ops board</a>) and notifies each camp of its confirmed slot. This
+    is the current spec in the flow doc — it supersedes the "pick a live slot" wording in the original scope.
+  </div>
+
+  <div class="mk-jump">
+    <a href="#stage-dash">1 · Container dashboard</a>
+    <a href="#stage-register">2 · Register a container</a>
+    <a href="#stage-confirm">3 · Confirm for the year</a>
+    <a href="#stage-wizard">4 · Booking wizard</a>
+    <a href="#stage-track">5 · Track delivery</a>
+    <a href="#stage-slot">6 · Slot response &amp; changes</a>
+    <a href="#questions">Open questions</a>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 1: DASHBOARD -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-dash">
+    <div class="mk-stage-head">
+      <div class="num">1</div><h2>Container Dashboard</h2>
+      <div class="desc">Locked before approval → empty state → container list</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 1. Locked -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Containers</h1><div class="sub">The Department of Homely Affairs</div></div></div>
+          <div class="app-body center" style="justify-content:center;gap:16px;">
+            <div style="font-size:44px;">🔒</div>
+            <div>
+              <h3 style="font-size:18px;">Registration first</h3>
+              <p style="font-size:14px;color:var(--ab-muted);margin-top:8px;max-width:270px;margin-left:auto;margin-right:auto;">
+                Container transport unlocks once your 2027 registration is approved. You're currently
+                <b style="color:var(--ab-ink);">under review</b>.
+              </p>
+            </div>
+            <span class="badge review">Under review</span>
+            <div class="grow"></div>
+            <div class="btn btn-secondary">Back to dashboard</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">1</span> Locked state (pre-approval)</h4>
+          <p>The tab is visible but gated — registration is a hard prerequisite. Removes the "why can't I book?" support question.</p>
+        </div>
+      </div>
+
+      <!-- 2. Empty state -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Containers</h1><div class="sub">The Department of Homely Affairs</div></div></div>
+          <div class="app-body">
+            <div class="card center" style="padding:32px 20px;">
+              <div style="font-size:40px;">📦</div>
+              <h3 style="margin-top:10px;">No containers yet</h3>
+              <p class="meta" style="margin-top:6px;max-width:260px;margin-left:auto;margin-right:auto;">
+                Register a container to ship your camp's supplies. We'll transport it to your ERF during build week
+                and store it between events.
+              </p>
+              <div class="btn btn-primary" style="margin-top:18px;">Register your first container</div>
+            </div>
+            <div class="banner info"><span class="ic">ℹ</span><span>Containers are a permanent record — register once, then confirm and book each year.</span></div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">2</span> Empty state</h4>
+          <p>A new camp's first encounter — welcoming, explains the whole model before asking for data.</p>
+        </div>
+      </div>
+
+      <!-- 3. Container list -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Containers</h1><div class="sub">The Department of Homely Affairs</div></div></div>
+          <div class="app-body">
+            <div class="banner warn"><span class="ic">📋</span><span><b>Confirm your containers for 2027</b> before booking transport. 0 of 2 confirmed.</span></div>
+            <div class="ctr-card">
+              <div class="top"><span class="name">DHA Main</span><span class="code">DHA-1</span></div>
+              <div class="specs">6&nbsp;m <span class="dot">·</span> Quaggafontein <span class="dot">·</span> <span class="gs">✓ Good standing</span></div>
+              <div class="status-line" style="color:var(--ab-faint);">Not confirmed for 2027</div>
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <div class="btn btn-secondary btn-sm grow">View / edit</div>
+                <div class="btn btn-primary btn-sm grow">Confirm for 2027</div>
+              </div>
+            </div>
+            <div class="ctr-card">
+              <div class="top"><span class="name">DHA Kitchen</span><span class="code">DHA-2</span></div>
+              <div class="specs">12&nbsp;m <span class="dot">·</span> Danie's Yard <span class="dot">·</span> Not good standing</div>
+              <div class="status-line" style="color:var(--ab-faint);">Not confirmed for 2027</div>
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <div class="btn btn-secondary btn-sm grow">View / edit</div>
+                <div class="btn btn-primary btn-sm grow">Confirm for 2027</div>
+              </div>
+            </div>
+            <div class="btn btn-ghost">+ Register another container</div>
+            <div class="grow"></div>
+            <div class="btn disabled">Book transport — confirm containers first</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">3</span> Container list</h4>
+          <p>Home base for the camp's containers. Each card shows permanent details, good-standing badge, and this year's status. Booking is gated on annual confirmation (stage 3).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 2: REGISTER -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-register">
+    <div class="mk-stage-head">
+      <div class="num">2</div><h2>Register a Container</h2>
+      <div class="desc">Camp self-registers · code must be globally unique · no approval gate</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 4. Register form -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Register container</h1></div></div>
+          <div class="app-body">
+            <div class="field"><label>Container name <span class="req">*</span></label><div class="hint">A name you'll recognise</div><div class="input">DHA Kitchen</div></div>
+            <div class="field">
+              <label>Container code <span class="req">*</span></label>
+              <div class="hint">The code painted on the side — used to identify it on site</div>
+              <div class="input focus">DHA-2</div>
+              <div class="banner ok" style="font-size:12px;"><span class="ic">✓</span><span>DHA-2 is available.</span></div>
+            </div>
+            <div class="field">
+              <label>Size <span class="req">*</span></label>
+              <div class="seg"><span>6&nbsp;m</span><span class="on">12&nbsp;m</span></div>
+            </div>
+            <div class="field">
+              <label>Current storage location <span class="req">*</span></label>
+              <div class="stack-8">
+                <div class="opt-row locked"><div class="radio"></div><div class="tx"><b>Quaggafontein 🔒</b><span>Requires good standing (2 years + cammo paint)</span></div><span class="cost free">FREE</span></div>
+                <div class="opt-row on"><div class="radio"></div><div class="tx"><b>Danie's Yard</b><span>Nearby farm</span></div><span class="cost">R 1 200/yr</span></div>
+                <div class="opt-row"><div class="radio"></div><div class="tx"><b>Frans' Yard</b></div><span class="cost">R 1 400/yr</span></div>
+                <div class="opt-row"><div class="radio"></div><div class="tx"><b>Cape Town</b><span>Long-distance — higher transport cost</span></div><span class="cost">R 2 800/yr</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Photos <span class="opt">AB-configured</span> <span class="qq">❓ Q3</span></label>
+              <div class="hint">Each side, a close-up of the code, and the inside</div>
+              <div class="upload-grid">
+                <div class="upload-cell img1"><span class="x">✕</span></div>
+                <div class="upload-cell img2"><span class="x">✕</span></div>
+                <div class="upload-cell add">+</div>
+                <div class="upload-cell add">+</div>
+              </div>
+            </div>
+            <div class="btn btn-primary">Register container</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">4</span> Register container</h4>
+          <p>Quaggafontein is locked unless the container has good standing (AB-granted, read-only here). Code uniqueness validated live. Which photos are required is AB-configurable each year (Q3).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 3: CONFIRM -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-confirm">
+    <div class="mk-stage-head">
+      <div class="num">3</div><h2>Confirm for the Year</h2>
+      <div class="desc">Which containers is the camp bringing this edition?</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 5. Confirm -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Confirm for 2027</h1></div></div>
+          <div class="app-body">
+            <p style="font-size:14px;color:var(--ab-muted);">Select which containers your camp is bringing to AfricaBurn 2027. Unselected ones are marked "not attending".</p>
+            <div class="opt-row on" style="border-radius:14px;"><div class="box on" style="width:24px;height:24px;border-radius:7px;background:var(--ab-flame);border:none;display:flex;align-items:center;justify-content:center;color:#fff;">✓</div><div class="tx"><b>DHA Main · DHA-1</b><span>6&nbsp;m · Quaggafontein · good standing</span></div></div>
+            <div class="opt-row on" style="border-radius:14px;"><div class="box on" style="width:24px;height:24px;border-radius:7px;background:var(--ab-flame);border:none;display:flex;align-items:center;justify-content:center;color:#fff;">✓</div><div class="tx"><b>DHA Kitchen · DHA-2</b><span>12&nbsp;m · Danie's Yard</span></div></div>
+            <div class="banner info"><span class="ic">ℹ</span><span>You can change this any time until a container is booked.</span></div>
+            <div class="grow"></div>
+            <div class="btn btn-primary">Confirm 2 containers</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">5</span> Confirm containers for the year</h4>
+          <p>Separate from booking — tells AB which containers are active this edition. Once confirmed, "Book transport" unlocks. Reversible until a booking exists.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 4: BOOKING WIZARD -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-wizard">
+    <div class="mk-stage-head">
+      <div class="num">4</div><h2>Booking Wizard</h2>
+      <div class="desc">Multi-container in one pass → one bundled Yoco payment</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 6. Step 1 select -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Book transport</h1><div class="sub">Step 1 of 6 · Select</div></div></div>
+          <div class="app-body">
+            <div class="wiz-steps"><i class="done"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p style="font-size:14px;color:var(--ab-muted);">Which containers do you want to book transport for? You'll pay for all of them together at the end.</p>
+            <div class="opt-row on" style="border-radius:14px;"><div class="box on" style="width:24px;height:24px;border-radius:7px;background:var(--ab-flame);border:none;display:flex;align-items:center;justify-content:center;color:#fff;">✓</div><div class="tx"><b>DHA Main · DHA-1</b><span>6&nbsp;m · Quaggafontein</span></div></div>
+            <div class="opt-row on" style="border-radius:14px;"><div class="box on" style="width:24px;height:24px;border-radius:7px;background:var(--ab-flame);border:none;display:flex;align-items:center;justify-content:center;color:#fff;">✓</div><div class="tx"><b>DHA Kitchen · DHA-2</b><span>12&nbsp;m · Danie's Yard</span></div></div>
+            <div class="grow"></div>
+            <div class="btn btn-primary">Next — DHA-1 details</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">6</span> Wizard 1 — select containers</h4>
+          <p>Only confirmed, unbooked containers appear. Step 2 then repeats per selected container.</p>
+        </div>
+      </div>
+
+      <!-- 7. Step 2 details -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>DHA-2 details</h1><div class="sub">Step 2 of 6 · Container 2 of 2</div></div></div>
+          <div class="app-body">
+            <div class="wiz-steps"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div>
+            <div class="card">
+              <div class="top" style="display:flex;align-items:center;gap:9px;"><span style="font-weight:800;">DHA Kitchen</span><span class="code-pill">DHA-2</span></div>
+              <div class="specs" style="font-size:12.5px;color:var(--ab-muted);margin-top:6px;">12&nbsp;m · currently at Danie's Yard</div>
+              <div class="btn btn-ghost btn-sm" style="justify-content:flex-start;padding-left:0;">Edit container details</div>
+            </div>
+            <div class="banner info" style="font-size:12px;"><span class="ic">🚚</span><span>Off-site container — travels Danie's → Quaggafontein (arranged by AB) → your ERF at your slot.</span></div>
+            <div class="field">
+              <label>Post-event storage <span class="req">*</span></label>
+              <div class="hint">Where it goes after the event — sets next year's storage cost</div>
+              <div class="stack-8">
+                <div class="opt-row"><div class="radio"></div><div class="tx"><b>Quaggafontein 🔒</b><span>Needs good standing</span></div><span class="cost free">FREE</span></div>
+                <div class="opt-row on"><div class="radio"></div><div class="tx"><b>Danie's Yard</b><span>Keep where it is</span></div><span class="cost">R 1 200/yr</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Priority reason <span class="opt">AB-configured</span></label>
+              <div class="hint">Helps AB understand your timing when they assign slots</div>
+              <div class="select">Heavy infrastructure — needed early</div>
+            </div>
+            <div class="btn btn-primary">Next — delivery slot</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">7</span> Wizard 2 — container details</h4>
+          <p>Repeats per container. The off-site vs Quagga journey is surfaced here. Priority reason is the key input AB weighs during assignment.</p>
+        </div>
+      </div>
+
+      <!-- 8. Step 3 slot -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Preferred slot</h1><div class="sub">Step 3 of 6</div></div></div>
+          <div class="app-body">
+            <div class="wiz-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i></div>
+            <div class="banner warn" style="font-size:12px;"><span class="ic">ℹ</span><span>This is a <b>preference, not a confirmed slot.</b> AB assigns final slots after the deadline based on all requests.</span></div>
+            <div class="wiz-label">Build week · choose one for both containers</div>
+            <div class="stack-8">
+              <div class="slot-card"><div class="radio"></div><div><div class="day">Mon 19 Apr</div><div class="time">08:00 – 09:30</div></div></div>
+              <div class="slot-card on"><div class="radio"></div><div><div class="day">Mon 19 Apr</div><div class="time">09:30 – 11:00</div></div></div>
+              <div class="slot-card"><div class="radio"></div><div><div class="day">Tue 20 Apr</div><div class="time">08:00 – 09:30</div></div></div>
+              <div class="slot-card"><div class="radio"></div><div><div class="day">Tue 20 Apr</div><div class="time">11:00 – 12:30</div></div></div>
+              <div class="slot-card"><div class="radio"></div><div><div class="day">Wed 21 Apr</div><div class="time">08:00 – 09:30</div></div></div>
+            </div>
+            <div class="card" style="padding:12px 15px;">
+              <div class="toggle-row"><span class="grow">Request different slots per container</span><div class="toggle"></div></div>
+            </div>
+            <div class="btn btn-primary">Next — drop-off &amp; contact</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">8</span> Wizard 3 — preferred slot</h4>
+          <p>Deliberately no capacity numbers — it's a preference, not a live booking. Per-container split available via toggle. Resolves the flow doc's ♦ "how to show the picker" as a simple list (≈15–20 slots).</p>
+        </div>
+      </div>
+
+      <!-- 9. Step 4 dropoff & collection -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Drop-off &amp; contact</h1><div class="sub">Step 4 of 6</div></div></div>
+          <div class="app-body">
+            <div class="wiz-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">DROP-OFF LOCATION</div>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+                <span class="code-pill">ERF GOW</span><span class="code-pill">DHA · 2ish Binnekring</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--ab-muted);margin-top:6px;">Pulled from your camp profile (placement). <span class="qq">❓ Q4</span></div>
+            </div>
+            <div class="banner info" style="font-size:12px;"><span class="ic">📡</span><span>Your collection person must be at the ERF when the truck arrives, and walk to the central wifi point to signal "ready to receive".</span></div>
+            <div style="font-size:13px;font-weight:800;">Collection person</div>
+            <div class="checkrow"><div class="box">&nbsp;</div><span>I'll be the collection person myself</span></div>
+            <div class="field"><label>Name <span class="req">*</span></label><div class="input">Kim van Zyl</div></div>
+            <div class="field"><label>Phone <span class="req">*</span></label><div class="input">+27 82 000 0000</div></div>
+            <div class="field">
+              <label>Account <span class="req">*</span></label>
+              <div class="input">kim.vanzyl@example.com</div>
+              <div class="banner warn" style="font-size:12px;"><span class="ic">✉️</span><span>No account found — we'll invite Kim so they can use the app on site. <span class="qq">❓ Q5</span></span></div>
+            </div>
+            <div class="btn btn-primary">Next — review</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">9</span> Wizard 4 — drop-off &amp; collection person</h4>
+          <p>ERF auto-populates from placement (may still be pending — booking allowed either way, Q4). Collection person needs a real account for the on-site signal; inline invite handles the no-account case (Q5).</p>
+        </div>
+      </div>
+
+      <!-- 10. Step 5 review & pricing -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Review &amp; pay</h1><div class="sub">Step 5 of 6</div></div></div>
+          <div class="app-body">
+            <div class="wiz-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+            <div class="pricing">
+              <div class="grp">DHA-1 · 6 m · Quagga → Site</div>
+              <div class="pr"><span class="lbl">Transport to event</span><span class="amt">R 900</span></div>
+              <div class="pr"><span class="lbl">Transport from event</span><span class="amt">R 900</span></div>
+              <div class="pr"><span class="lbl">Storage — Quaggafontein</span><span class="amt free">FREE</span></div>
+              <div class="grp">DHA-2 · 12 m · Danie's → Site via Quagga</div>
+              <div class="pr"><span class="lbl">Transport to event</span><span class="amt">R 2 200</span></div>
+              <div class="pr"><span class="lbl">Transport from event</span><span class="amt">R 2 200</span></div>
+              <div class="pr"><span class="lbl">Storage — Danie's Yard</span><span class="amt">R 1 200</span></div>
+              <div class="total"><span>Total</span><span>R 7 400</span></div>
+            </div>
+            <div class="stack-8" style="font-size:12.5px;color:var(--ab-muted);">
+              <div>Drop-off: <b style="color:var(--ab-ink);">ERF GOW · DHA</b></div>
+              <div>Collection: <b style="color:var(--ab-ink);">Kim van Zyl · +27 82 000 0000</b></div>
+              <div>Preferred slot: <b style="color:var(--ab-ink);">Mon 19 Apr, 09:30–11:00</b></div>
+            </div>
+            <div class="btn btn-pay">Pay R 7 400 via Yoco</div>
+            <div class="btn btn-ghost">Save as draft (unpaid)</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">10</span> Wizard 5 — review &amp; pricing</h4>
+          <p>Transparent per-line breakdown: transport to + from + next year's storage, per container, one bundled total. All prices AB-configurable. Save-as-draft parks it as "Booked — unpaid".</p>
+        </div>
+      </div>
+
+      <!-- 11. Step 6 Yoco -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Payment</h1><div class="sub">Step 6 of 6 · Yoco</div></div></div>
+          <div class="app-body">
+            <div class="wiz-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div>
+            <div class="yoco">
+              <div class="brand"><b>yoco</b><span class="secure">🔒 Secure</span></div>
+              <p style="font-size:13px;color:var(--ab-muted);margin-bottom:12px;">Paying <b style="color:var(--ab-ink);">R 7 400</b> for container transport, collection &amp; storage.</p>
+              <div class="stack-12">
+                <div class="field"><label>Card number</label><div class="cc">4242 4242 4242 4242</div></div>
+                <div class="field-row">
+                  <div class="field"><label>Expiry</label><div class="cc">04 / 27</div></div>
+                  <div class="field"><label>CVV</label><div class="cc">•••</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn btn-pay">Pay R 7 400</div>
+            <div class="footer-note">Payments processed securely by Yoco. <span class="qq">❓ Q6</span></div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">11</span> Wizard 6 — Yoco payment</h4>
+          <p>Embedded Yoco (feels seamless vs redirect). Failure → retry or save unpaid; cancel → back to review, nothing lost. Yoco setup/refund ownership still open (Q6).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 5: TRACK -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-track">
+    <div class="mk-stage-head">
+      <div class="num">5</div><h2>Track Delivery</h2>
+      <div class="desc">Request submitted → live status through build week</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 12. Submitted -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-body center" style="justify-content:center;gap:16px;">
+            <div style="font-size:54px;">✅</div>
+            <div>
+              <div style="font-size:22px;font-weight:800;">Request submitted &amp; paid</div>
+              <p style="font-size:14px;color:var(--ab-muted);margin-top:8px;max-width:280px;margin-left:auto;margin-right:auto;">Booking ref <b style="color:var(--ab-ink);">DHA-CT-2027</b> · R 7 400 paid for 2 containers.</p>
+            </div>
+            <div class="card" style="text-align:left;width:100%;">
+              <div class="checklist" style="gap:12px;">
+                <div class="item"><div class="ic">📅</div><div class="tx"><span style="font-size:13px;color:var(--ab-ink);">AB assigns final slots after the deadline (28 Feb). You'll be notified of your confirmed slot.</span></div></div>
+                <div class="item"><div class="ic">📡</div><div class="tx"><span style="font-size:13px;color:var(--ab-ink);">Kim will signal "ready to receive" via the app on delivery day — remember, wifi is only at the central point.</span></div></div>
+              </div>
+            </div>
+            <div class="grow"></div>
+            <div class="btn btn-primary" style="width:100%;">Back to containers</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">12</span> Request submitted</h4>
+          <p>Status is "Requested — Paid", not yet confirmed. Sets expectations about assignment timing and the on-site signal up front.</p>
+        </div>
+      </div>
+
+      <!-- 13. Post-booking list -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Containers</h1><div class="sub">2027 · both booked</div></div></div>
+          <div class="app-body">
+            <div class="ctr-card">
+              <div class="top"><span class="name">DHA Main</span><span class="code">DHA-1</span></div>
+              <div class="specs">6&nbsp;m <span class="dot">·</span> slot: Mon 19 Apr, 09:30 <span class="dot">·</span> Kim van Zyl</div>
+              <div class="status-line transit">In transit to site</div>
+              <div class="btn btn-secondary btn-sm" style="margin-top:12px;">View booking &amp; status</div>
+            </div>
+            <div class="ctr-card" style="border-color:#f0b28f;">
+              <div class="top"><span class="name">DHA Kitchen</span><span class="code">DHA-2</span></div>
+              <div class="specs">12&nbsp;m <span class="dot">·</span> slot: Mon 19 Apr, 09:30 <span class="dot">·</span> Kim van Zyl</div>
+              <div class="status-line transit" style="color:var(--ab-flame);">Ready for drop-off</div>
+              <div class="banner warn" style="margin-top:10px;font-size:12px;"><span class="ic">🔔</span><span>Truck is at your ERF — make sure Kim has signalled ready.</span></div>
+              <div class="btn btn-secondary btn-sm" style="margin-top:10px;">View booking &amp; status</div>
+            </div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">13</span> Post-booking list</h4>
+          <p>Cards now carry live delivery status (driver/AB-driven — read-only for the camp). "Ready for drop-off" fires a visual alert so the lead can chase the collection person.</p>
+        </div>
+      </div>
+
+      <!-- 14. Status timeline -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>DHA-1 status</h1><div class="sub">Booking DHA-CT-2027</div></div></div>
+          <div class="app-body">
+            <div class="track">
+              <div class="step done"><div class="t">Requested &amp; paid</div><div class="s">5 Feb · R 7 400</div></div>
+              <div class="step done"><div class="t">Slot confirmed</div><div class="s">Mon 19 Apr, 09:30–11:00</div></div>
+              <div class="step done"><div class="t">Ready at Quaggafontein</div><div class="s">18 Apr</div></div>
+              <div class="step now"><div class="t">In transit to site</div><div class="s">On the way to ERF GOW</div></div>
+              <div class="step future"><div class="t">Ready for drop-off</div><div class="s">Kim signals "ready to receive"</div></div>
+              <div class="step future"><div class="t">Delivered</div><div class="s">Driver confirms on site</div></div>
+              <div class="step future"><div class="t">Returned to storage</div><div class="s">Post-event · Quaggafontein</div></div>
+            </div>
+            <div class="card" style="margin-top:6px;">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">COLLECTION PERSON</div>
+              <div class="kv" style="border:none;padding:8px 0 0;"><div class="av" style="background:var(--ab-teal);">KZ</div><div class="tx"><b>Kim van Zyl</b><span>+27 82 000 0000</span></div></div>
+            </div>
+            <div class="btn btn-secondary btn-sm">Request a change</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">14</span> Delivery status timeline</h4>
+          <p>The full lifecycle from the scope, TC-facing. Behind-the-scenes states (off-site → Quagga leg) are folded in; the camp sees a clean forward progression.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 6: SLOT RESPONSE & CHANGES -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-slot">
+    <div class="mk-stage-head">
+      <div class="num">6</div><h2>Slot Response &amp; Changes</h2>
+      <div class="desc">Assigned a different slot → accept or push back</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 15. Slot assignment -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Slot assigned</h1><div class="sub">Action needed</div></div></div>
+          <div class="app-body">
+            <div class="banner warn"><span class="ic">📅</span><span><b>AB assigned a different slot.</b> Respond within 48 hours or it auto-confirms.</span></div>
+            <div class="card">
+              <div class="stack-12">
+                <div>
+                  <div style="font-size:12px;color:var(--ab-muted);font-weight:700;">ASSIGNED</div>
+                  <div style="font-size:17px;font-weight:800;">Tue 20 Apr · 08:00–09:30</div>
+                </div>
+                <div style="border-top:1px solid var(--ab-line);padding-top:10px;">
+                  <div style="font-size:12px;color:var(--ab-muted);">You requested Mon 19 Apr, 09:30–11:00</div>
+                  <div style="font-size:12.5px;color:var(--ab-muted);margin-top:4px;font-style:italic;">"Your requested slot was oversubscribed — this was the closest available."</div>
+                </div>
+              </div>
+            </div>
+            <div class="btn btn-primary">Accept this slot</div>
+            <div class="btn btn-secondary">Request a different slot</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">15</span> Slot assignment response</h4>
+          <p>Matching slots auto-confirm silently; a different slot triggers this hard-to-miss prompt with AB's reason. 48-hour window then auto-confirms. Feeds AB's change-request queue.</p>
+        </div>
+      </div>
+
+      <!-- 16. Request change -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Request a change</h1><div class="sub">Booking DHA-CT-2027</div></div></div>
+          <div class="app-body">
+            <div class="banner info" style="font-size:12px;"><span class="ic">ℹ</span><span>After payment, changes go to AB for review — they'll confirm or offer an alternative.</span></div>
+            <div style="font-size:13px;font-weight:800;">What do you want to change?</div>
+            <div class="stack-8">
+              <div class="checkrow"><div class="box on">✓</div><span>Delivery slot</span></div>
+              <div class="checkrow"><div class="box">&nbsp;</div><span>Collection person</span></div>
+              <div class="checkrow"><div class="box">&nbsp;</div><span>Post-event storage location</span></div>
+              <div class="checkrow"><div class="box">&nbsp;</div><span style="color:var(--st-rejected);">Cancel booking <span class="qq">❓ Q7</span></span></div>
+            </div>
+            <div class="field">
+              <label>New preferred slot</label>
+              <div class="stack-8">
+                <div class="slot-card on"><div class="radio"></div><div><div class="day">Mon 19 Apr</div><div class="time">08:00 – 09:30</div></div></div>
+                <div class="slot-card"><div class="radio"></div><div><div class="day">Wed 21 Apr</div><div class="time">09:30 – 11:00</div></div></div>
+              </div>
+            </div>
+            <div class="field"><label>Note to AB <span class="opt">optional</span></label><div class="textarea" style="min-height:70px;">Kitchen container has our shade structure — we really need the Monday morning build slot.</div></div>
+            <div class="btn btn-primary">Send change request</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">16</span> Request a change</h4>
+          <p>Post-payment, camps can't self-serve — they submit a request AB reviews. Cancellation/refund policy is a key open question (Q7).</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mk-note">
+      <strong>Not mocked (variants of the above):</strong> the "slot auto-confirmed" happy path (no screen — a
+      quiet confirmation), the unpaid-draft resume (re-enters wizard at step 5), and container detail/edit
+      (reuses the register form in edit mode).
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- OPEN QUESTIONS -->
+  <!-- ============================================================ -->
+  <div class="mk-questions" id="questions">
+    <h2>❓ Open questions pinned on these screens</h2>
+    <p>Container-side questions for AB — full lists in <a href="../../scopes/container-transport.md">the container transport scope</a>.</p>
+    <ol>
+      <li><span class="qn">Q1</span><span>Exact pricing per route and storage location — mocked with placeholder rands (R900 Quagga, R2 200 off-site, etc.).</span> <span class="where">— Wizard 5</span></li>
+      <li><span class="qn">Q2</span><span>When do bookings open, and is there a hard deadline? What happens to unpaid requests at the deadline?</span> <span class="where">— Dashboard / submitted</span></li>
+      <li><span class="qn">Q3</span><span>Which container photos are mandatory vs optional, and who reviews them? Mocked as AB-configurable.</span> <span class="where">— Register</span></li>
+      <li><span class="qn">Q4</span><span>ERF may not be assigned at booking time — confirmed both orderings are valid, but need to confirm the "pending placement" copy is acceptable.</span> <span class="where">— Wizard 4</span></li>
+      <li><span class="qn">Q5</span><span>If the collection person has no account, is an inline invite the right flow? Mocked as auto-invite on email entry.</span> <span class="where">— Wizard 4</span></li>
+      <li><span class="qn">Q6</span><span>Is Yoco already set up for AfricaBurn? Embedded vs redirect? Who owns refunds — AB via the app, or manual?</span> <span class="where">— Wizard 6</span></li>
+      <li><span class="qn">Q7</span><span>Cancellation &amp; refund policy — full refund, partial (one of several containers), pricing adjustment on storage change? Undefined.</span> <span class="where">— Request change</span></li>
+    </ol>
+  </div>
+
+  <div class="mk-footer">
+    <a href="../tc/registration.html">← TC mobile — registration</a>
+    <a href="../admin/containers.html">Next: AB admin — container ops →</a>
+  </div>
+
+</div>
+</body>
+</html>

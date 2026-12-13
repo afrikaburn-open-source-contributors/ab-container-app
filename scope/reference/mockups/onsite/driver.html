@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On-site — Driver Manifest Mockups</title>
+<link rel="stylesheet" href="../assets/mockup-shared.css">
+<link rel="stylesheet" href="../assets/tc-app.css">
+</head>
+<body>
+
+<div class="mk-topbar">
+  <a class="back" href="../index.html">← All mockups</a>
+  <h1>Driver Manifest — Contractor (Offline-Aware)</h1>
+  <div class="mk-tags">
+    <span class="mk-tag accent">Contractor</span>
+    <span class="mk-tag">Mobile · 390px</span>
+    <span class="mk-tag">V1 workflow</span>
+    <span class="mk-tag">Phase 3</span>
+  </div>
+</div>
+
+<div class="mk-container">
+
+  <p class="mk-intro">
+    The <strong>container truck driver's</strong> app for build-week runs — the live counterpart to the printable
+    manifest. The driver moves between Quaggafontein (may have signal) and the site (none), so this is
+    <strong>offline-aware</strong>: the manifest and directions are cached, and status updates queue and sync when
+    back in range. Every status change here moves a card on AB's <a href="../admin/containers.html">build-week ops
+    board</a> (screen D). Driver: Sipho D., Convoy 1, Monday 09:30 slot — the same run Kim is receiving in the
+    <a href="../onsite/collection.html">collection-person flow</a>.
+  </p>
+
+  <div class="mk-jump">
+    <a href="#stage-run">1 · Today's run</a>
+    <a href="#stage-deliver">2 · Delivering a container</a>
+    <a href="#stage-signoff">3 · Sign-off</a>
+    <a href="#stage-issue">4 · Flag an issue</a>
+    <a href="#questions">Open questions</a>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 1: TODAY'S RUN -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-run">
+    <div class="mk-stage-head">
+      <div class="num">1</div><h2>Today's Run</h2>
+      <div class="desc">Login → assigned slots → the manifest</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 1. Driver login -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>07:12</span><span class="icons">📶 100%</span></div>
+          <div class="app-body center magic" style="justify-content:center;gap:16px;">
+            <div style="display:flex;justify-content:center;"><div class="brand-mark">🔥</div></div>
+            <span class="badge-role">Transport driver</span>
+            <div>
+              <div style="font-size:22px;font-weight:800;">Morning, Sipho</div>
+              <p style="font-size:14px;color:var(--ab-muted);margin-top:8px;max-width:270px;margin-left:auto;margin-right:auto;">You're driving <b style="color:var(--ab-ink);">Convoy 1</b> today. Sign in to load your runs.</p>
+            </div>
+            <div class="banner warn"><span class="ic">⬇️</span><span>Load your manifests now while you have signal at Quagga — they'll work offline on site.</span></div>
+            <div class="btn btn-primary" style="width:100%;">Sign in &amp; load today's runs</div>
+            <div class="footer-note">Also have a printed manifest as backup — the app isn't your only copy.</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">1</span> Driver sign-in</h4>
+          <p>Prompts loading manifests while still on signal at Quagga. Reinforces the flow doc's rule: the driver carries both the app <em>and</em> a printed manifest as an offline backup.</p>
+        </div>
+      </div>
+
+      <!-- 2. Today's runs -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>07:15</span><span class="icons">📶 wifi</span></div>
+          <div class="app-header"><div><h1>Convoy 1</h1><div class="sub">Mon 19 April · Sipho D.</div></div><div class="right"><span class="saved-chip">⬇ Loaded</span></div></div>
+          <div class="app-body">
+            <div class="net-banner online"><span class="ic">📶</span><div class="tx"><b>Online at Quaggafontein</b><span>3 runs &amp; manifests cached for offline use.</span></div></div>
+            <div class="wiz-label">Today's runs</div>
+            <div class="ctr-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:16px;font-weight:800;">08:00 – 09:30</div><div class="specs">3 containers · 3 / 5 units</div></div><span class="badge done">Done</span></div>
+            </div>
+            <div class="ctr-card" style="border-color:var(--ab-flame);">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:16px;font-weight:800;">09:30 – 11:00</div><div class="specs">5 containers · 5 / 5 units</div></div><span class="badge review" style="color:var(--ab-flame-dark);background:var(--ab-flame-soft);">Current</span></div>
+              <div class="btn btn-primary btn-sm" style="margin-top:12px;">Open manifest</div>
+            </div>
+            <div class="ctr-card" style="opacity:.7;">
+              <div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:16px;font-weight:800;">11:00 – 12:30</div><div class="specs">4 containers · 4 / 5 units</div></div><span class="badge notstarted">Upcoming</span></div>
+            </div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">2</span> Today's runs</h4>
+          <p>Sipho's assigned slots for the day, with the current run highlighted. All three manifests cache on load so they survive the drive to site.</p>
+        </div>
+      </div>
+
+      <!-- 3. Manifest list -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:34</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>09:30 manifest</h1><div class="sub">Convoy 1 · 5 containers</div></div></div>
+          <div class="app-body">
+            <div class="net-banner offline"><span class="ic">📵</span><div class="tx"><b>Offline on site</b><span>Cached manifest · 2 updates queued to sync.</span></div></div>
+            <div class="stack-8">
+              <div class="run-row"><div class="seq">1</div><div class="tx"><b>DHA-1 · Dept of Homely Affairs</b><span>6&nbsp;m · ERF GOW · <span class="ready-dot yes" style="color:var(--st-approved);font-weight:700;">✓ ready</span></span></div><div class="chev">›</div></div>
+              <div class="run-row" style="border-color:var(--ab-flame);"><div class="seq">2</div><div class="tx"><b>DHA-2 · Dept of Homely Affairs</b><span>12&nbsp;m · ERF GOW · in progress</span></div><div class="chev">›</div></div>
+              <div class="run-row"><div class="seq">3</div><div class="tx"><b>SPK-1 · Spanky's Speakeasy</b><span>6&nbsp;m · ERF DHA Y2 · <span style="color:var(--ab-faint);">not signalled</span></span></div><div class="chev">›</div></div>
+              <div class="run-row"><div class="seq">4</div><div class="tx"><b>BAS-1 · Bass Camp</b><span>12&nbsp;m · ERF DC U2</span></div><div class="chev">›</div></div>
+              <div class="run-row" style="opacity:.6;"><div class="seq">5</div><div class="tx"><b>TTG-1 · Tankwa Tea Garden</b><span>6&nbsp;m · delivered 08:52</span></div><div class="chev">›</div></div>
+            </div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">3</span> Manifest list</h4>
+          <p>The run in delivery order. Each row shows what the driver needs at a glance — code, camp, size, ERF, and whether the collection person has signalled ready. Works fully offline; the queue counter shows unsynced updates.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 2: DELIVERING -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-deliver">
+    <div class="mk-stage-head">
+      <div class="num">2</div><h2>Delivering a Container</h2>
+      <div class="desc">Directions, contact, and status transitions</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 4. Container detail -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:41</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>DHA-1</h1><div class="sub">1 of 5 · Dept of Homely Affairs</div></div></div>
+          <div class="app-body">
+            <div class="directions">
+              <div class="erf">ERF GOW</div>
+              <div class="pos">DHA · 2ish Binnekring · 6&nbsp;m container</div>
+              <div class="go-map">🧭 Open directions ›</div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">COLLECTION PERSON</div>
+              <div class="kv" style="border:none;padding:8px 0 0;"><div class="av" style="background:var(--ab-teal);">KZ</div><div class="tx"><b>Kim van Zyl <span class="ready-dot yes" style="color:var(--st-approved);">✓ ready</span></b><span>+27 82 000 0000</span></div></div>
+              <div class="btn btn-secondary btn-sm" style="margin-top:8px;">📞 Call Kim</div>
+            </div>
+            <div class="wiz-label">Update status</div>
+            <div class="statuses">
+              <div class="status-btn done"><div class="n">✓</div>Picked up at Quagga</div>
+              <div class="status-btn done"><div class="n">✓</div>In transit to site</div>
+              <div class="status-btn now"><div class="n">3</div>Mark "ready for drop-off"</div>
+              <div class="status-btn future"><div class="n">4</div>Confirm delivered</div>
+            </div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">4</span> Container detail</h4>
+          <p>Everything for one drop: ERF + map position in a high-contrast directions block, the collection person's status and one-tap call, and the status sequence. Tapping a step advances it (and queues the update offline).</p>
+        </div>
+      </div>
+
+      <!-- 5. Status advanced (queued) -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:43</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>DHA-1</h1><div class="sub">1 of 5 · Dept of Homely Affairs</div></div></div>
+          <div class="app-body">
+            <div class="net-banner offline"><span class="ic">📵</span><div class="tx"><b>Offline — update saved</b><span>Will sync when you're back in range.</span></div></div>
+            <div class="directions">
+              <div class="erf">ERF GOW</div>
+              <div class="pos">DHA · 2ish Binnekring · 6&nbsp;m container</div>
+            </div>
+            <div class="wiz-label">Update status <span class="sync-pill queued" style="margin-left:6px;">⏳ 1 queued</span></div>
+            <div class="statuses">
+              <div class="status-btn done"><div class="n">✓</div>Picked up at Quagga</div>
+              <div class="status-btn done"><div class="n">✓</div>In transit to site</div>
+              <div class="status-btn done"><div class="n">✓</div>Ready for drop-off</div>
+              <div class="status-btn now"><div class="n">4</div>Confirm delivered</div>
+            </div>
+            <div class="banner info" style="font-size:12px;"><span class="ic">ℹ</span><span>Kim's already signalled ready, so you're clear to unload. Confirm delivery once it's on the ground.</span></div>
+            <div class="btn btn-primary">Confirm delivery ›</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">5</span> Status advanced (queued offline)</h4>
+          <p>"Ready for drop-off" ticks over instantly even with no signal — the update is saved locally and flagged as queued. The driver keeps moving; sync happens on reconnection.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 3: SIGN-OFF -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-signoff">
+    <div class="mk-stage-head">
+      <div class="num">3</div><h2>Sign-Off</h2>
+      <div class="desc">Signature or photo — single source of truth</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 6. Confirm delivery -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:46</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Confirm delivery</h1><div class="sub">DHA-1 · ERF GOW</div></div></div>
+          <div class="app-body">
+            <p style="font-size:14px;color:var(--ab-muted);">Capture proof of delivery. Either works — signature or a photo of the container in place.</p>
+            <div class="seg" style="margin-bottom:2px;"><span class="on">✍️ Signature</span><span>📷 Photo</span></div>
+            <div class="sig-pad"><div class="scrawl">K. van Zyl</div><div class="line"></div><div class="hint">Sign here</div></div>
+            <div class="field"><label>Notes <span class="opt">optional</span></label><div class="input" style="color:var(--ab-faint);">Anything to flag about the drop…</div></div>
+            <div class="grow"></div>
+            <div class="big-action ready"><span class="ic">✅</span>Confirm DHA-1 delivered</div>
+            <div class="footer-note">Saved offline and synced later. This is the record of delivery — no separate sign-off needed.</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">6</span> Confirm delivery</h4>
+          <p>Signature or photo, driver's choice. Per the flow doc this is the <strong>single source of truth</strong> — no dual sign-off from the collection person. Captured offline, synced later.</p>
+        </div>
+      </div>
+
+      <!-- 7. Delivered / next -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:47</span><span class="icons">📵 No signal</span></div>
+          <div class="app-body center" style="justify-content:center;gap:16px;">
+            <div style="font-size:52px;">✅</div>
+            <div>
+              <div style="font-size:22px;font-weight:800;">DHA-1 delivered</div>
+              <p style="font-size:14px;color:var(--ab-muted);margin-top:8px;max-width:260px;margin-left:auto;margin-right:auto;">Signed by Kim van Zyl at 09:47. Proof saved.</p>
+            </div>
+            <span class="sync-pill queued">⏳ Syncs at Quagga · 3 queued</span>
+            <div class="card" style="width:100%;text-align:left;">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">NEXT ON THIS RUN</div>
+              <div class="run-row" style="border:none;padding:8px 0 0;"><div class="seq">2</div><div class="tx"><b>DHA-2 · 12 m</b><span>Same ERF — GOW · 2ish Binnekring</span></div><div class="chev">›</div></div>
+            </div>
+            <div class="grow"></div>
+            <div class="btn btn-primary" style="width:100%;">Next container — DHA-2</div>
+            <div class="btn btn-ghost">Back to manifest</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">7</span> Delivered → next</h4>
+          <p>Confirmation plus a straight hand-off to the next container on the run (conveniently the same ERF — DHA's second container). The queue counter keeps the driver aware of what's waiting to sync.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 4: ISSUE -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-issue">
+    <div class="mk-stage-head">
+      <div class="num">4</div><h2>Flag an Issue</h2>
+      <div class="desc">When a drop can't proceed</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 8. Flag issue -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>10:12</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Flag an issue</h1><div class="sub">JAV-1 · Javaburn · ERF TMQ</div></div></div>
+          <div class="app-body">
+            <p style="font-size:14px;color:var(--ab-muted);">Can't complete this drop? Flag it so AB can help and reschedule if needed.</p>
+            <div class="stack-8">
+              <div class="opt-row on"><div class="radio"></div><div class="tx"><b>Collection person not present</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Access blocked</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Wrong ERF / can't find it</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Container damage</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Other</b></div></div>
+            </div>
+            <div class="field"><label>Detail <span class="opt">optional</span></label><div class="textarea" style="min-height:64px;">Waited 10 min at ERF TMQ, no-one here. Tried calling — no answer.</div></div>
+            <div class="banner warn" style="font-size:12px;"><span class="ic">⏱</span><span>What happens next if no-one shows? <span class="qq">❓ Q1</span></span></div>
+            <div class="grow"></div>
+            <div class="btn btn-primary">Flag &amp; move to next drop</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">8</span> Flag an issue</h4>
+          <p>Issue types straight from the scope. Flagging surfaces on AB's build-week issue queue and lets the driver keep the run moving. The "no-one present" escalation rule is the key open question (Q1).</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mk-note">
+      <strong>Also in scope, not separately mocked:</strong> the <strong>printable/PDF manifest</strong> lives on
+      the <a href="../admin/containers.html">admin side</a> (screen E) — it's what the driver carries as the
+      offline backup. Post-event <strong>collection runs</strong> reuse this exact flow in reverse (site →
+      storage), driven by AB scheduling rather than camp bookings.
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- OPEN QUESTIONS -->
+  <!-- ============================================================ -->
+  <div class="mk-questions" id="questions">
+    <h2>❓ Open questions pinned on these screens</h2>
+    <p>Driver-side questions for AB — full lists in <a href="../../scopes/container-transport.md">the container transport scope</a>.</p>
+    <ol>
+      <li><span class="qn">Q1</span><span>If the collection person isn't present, is there a time window (e.g. 30 min) before the driver moves on, and does the container go back to Quagga? Undefined.</span> <span class="where">— Flag issue</span></li>
+      <li><span class="qn">Q2</span><span>Do drivers use an app today or paper only? Confirms appetite for a live app vs manifest-only, and how much offline resilience is worth building.</span> <span class="where">— Sign-in</span></li>
+      <li><span class="qn">Q3</span><span>Should the driver capture condition photos at delivery as standard (proof of condition), or only when flagging damage? Mocked as optional.</span> <span class="where">— Sign-off</span></li>
+      <li><span class="qn">Q4</span><span>Is the driver a single contractor company or several? Affects whether logins are per-driver or shared, and manifest scoping.</span> <span class="where">— Sign-in</span></li>
+    </ol>
+  </div>
+
+  <div class="mk-footer">
+    <a href="../onsite/collection.html">← Collection person</a>
+    <a href="../tc/water.html">Next: Water ordering (V2 exemplar) →</a>
+  </div>
+
+</div>
+</body>
+</html>

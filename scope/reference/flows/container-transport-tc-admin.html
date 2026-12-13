@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Container Transport Flow — TC Admin (Click-by-Click)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-alt: #1e2230;
+    --border: #2a2e3a;
+    --border-light: #363b4a;
+    --text: #e1e4eb;
+    --text-muted: #8b90a0;
+    --text-dim: #5a5f70;
+    --accent: #4ecdc4;
+    --accent-dim: rgba(78,205,196,0.12);
+    --warning: #ffd93d;
+    --warning-dim: rgba(255,217,61,0.12);
+    --error: #ff6b6b;
+    --error-dim: rgba(255,107,107,0.12);
+    --success: #51cf66;
+    --success-dim: rgba(81,207,102,0.12);
+    --info: #a78bfa;
+    --info-dim: rgba(167,139,250,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .header {
+    padding: 32px 40px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  .header .subtitle { color: var(--text-muted); font-size: 14px; }
+  .header .meta {
+    margin-top: 12px;
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .header .meta span {
+    padding: 3px 10px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .main { padding: 32px 40px; max-width: 1100px; }
+
+  /* Flow container */
+  .flow-section {
+    margin-bottom: 48px;
+  }
+  .flow-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .flow-section-header .section-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .flow-section-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .flow-section-header .section-desc {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-left: auto;
+  }
+
+  /* Screen card */
+  .screen {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .screen-header {
+    padding: 14px 20px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .screen-header h3 { font-size: 15px; font-weight: 600; }
+  .screen-header .screen-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .screen-header .tag-screen {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .screen-header .tag-modal {
+    background: var(--info-dim);
+    color: var(--info);
+  }
+  .screen-header .tag-wizard {
+    background: var(--warning-dim);
+    color: var(--warning);
+  }
+  .screen-header .tag-system {
+    background: var(--success-dim);
+    color: var(--success);
+  }
+  .screen-header .tag-external {
+    background: var(--error-dim);
+    color: var(--error);
+  }
+  .screen-body { padding: 20px; }
+
+  /* Element list */
+  .el-list { list-style: none; }
+  .el-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .el-list li:last-child { border-bottom: none; }
+  .el-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .el-type.button { background: #2563eb22; color: #60a5fa; }
+  .el-type.input { background: #8b5cf622; color: #a78bfa; }
+  .el-type.text { background: #64748b22; color: #94a3b8; }
+  .el-type.link { background: #06b6d422; color: #22d3ee; }
+  .el-type.upload { background: #f59e0b22; color: #fbbf24; }
+  .el-type.select { background: #10b98122; color: #34d399; }
+  .el-type.toggle { background: #ec489922; color: #f472b6; }
+  .el-type.checkbox { background: #8b5cf622; color: #c4b5fd; }
+  .el-type.status { background: #51cf6622; color: #51cf66; }
+  .el-type.card { background: #4ecdc422; color: #4ecdc4; }
+  .el-type.radio { background: #f97316aa; color: #fb923c; }
+  .el-type.signature { background: #e879f922; color: #e879f9; }
+  .el-type.photo { background: #f59e0b22; color: #fbbf24; }
+
+  /* Arrow connector */
+  .arrow {
+    text-align: center;
+    padding: 8px 0;
+    color: var(--text-dim);
+    font-size: 18px;
+  }
+  .arrow .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: block;
+    margin-top: -2px;
+  }
+
+  /* Decision box */
+  .decision {
+    background: var(--warning-dim);
+    border: 1px solid rgba(255,217,61,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .decision::before {
+    content: "◆";
+    color: var(--warning);
+    margin-right: 8px;
+    font-size: 12px;
+  }
+  .decision .q { font-weight: 600; color: var(--warning); display: inline; font-size: 14px; }
+  .decision .paths {
+    margin-top: 10px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .decision .path {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .decision .path strong {
+    color: var(--warning);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  /* Design decision flag */
+  .design-flag {
+    background: var(--info-dim);
+    border-left: 3px solid var(--info);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .design-flag::before {
+    content: "◆ Designer decision: ";
+    color: var(--info);
+    font-weight: 600;
+  }
+
+  /* Note */
+  .note {
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .note::before {
+    content: "Note: ";
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Business rule */
+  .rule {
+    background: var(--success-dim);
+    border-left: 3px solid var(--success);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .rule::before {
+    content: "Business rule: ";
+    color: var(--success);
+    font-weight: 600;
+  }
+
+  /* Table */
+  .field-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .field-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .field-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .field-table tr:last-child td { border-bottom: none; }
+  .field-table .req {
+    color: var(--error);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .field-table .opt {
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  .field-table .config {
+    color: var(--warning);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* Prereq banner */
+  .prereq {
+    background: var(--error-dim);
+    border: 1px solid rgba(255,107,107,0.25);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .prereq .icon { font-size: 18px; }
+  .prereq strong { color: var(--error); }
+
+  /* Status lifecycle */
+  .lifecycle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .lifecycle .state {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .lifecycle .state.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .lifecycle .state.tc-visible {
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .lifecycle .state.behind-scenes {
+    border-color: var(--text-dim);
+    color: var(--text-dim);
+    font-style: italic;
+  }
+  .lifecycle-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  /* Pricing breakdown */
+  .pricing {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .pricing-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pricing-row:last-child { border-bottom: none; }
+  .pricing-row.total {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 15px;
+    padding-top: 10px;
+    border-top: 2px solid var(--border-light);
+    border-bottom: none;
+  }
+  .pricing-row .label { color: var(--text-muted); }
+  .pricing-row .amount { font-weight: 500; }
+
+  /* Wizard step indicator */
+  .wizard-steps {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+  .wizard-step {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .wizard-step.done { background: var(--accent); }
+  .wizard-step.current { background: var(--warning); }
+
+  /* Container card mockup */
+  .container-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 8px 0;
+  }
+  .container-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .container-card-header .name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .container-card-header .code {
+    font-size: 12px;
+    padding: 2px 8px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 4px;
+    font-family: monospace;
+  }
+  .container-card .detail {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 2px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Container Transport — TC Admin Flow</h1>
+  <div class="subtitle">Click-by-click specification for the theme camp admin container transport journey</div>
+  <div class="meta">
+    <span>V1 Scope</span>
+    <span>TC Dashboard — Responsive Web</span>
+    <span>Prerequisite: Registration approved</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="prereq">
+    <span class="icon">🔒</span>
+    <div><strong>Prerequisite:</strong> Theme camp registration must be approved before a camp can access the container section. If registration is pending or not started, the container tab is visible but shows a locked state with a message explaining why.</div>
+  </div>
+
+  <!-- ===== SECTION 1: CONTAINER DASHBOARD ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">1</div>
+      <h2>Container Dashboard</h2>
+      <span class="section-desc">The container section of the TC dashboard</span>
+    </div>
+
+    <div class="decision">
+      <span class="q">Does this camp have any containers registered?</span>
+      <div class="paths">
+        <div class="path">
+          <strong>YES → Container List View</strong>
+          Shows all containers belonging to this camp with their current details and statuses. Go to Screen 1A.
+        </div>
+        <div class="path">
+          <strong>NO → Empty State</strong>
+          First-time experience. Explains what containers are, and offers to register the camp's first container. Go to Screen 1B.
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 1A — Container List</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The TC admin sees all their camp's containers, each shown as a card. This is their home base for container management.</p>
+
+        <p style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--accent);">Per-container card:</p>
+        <div class="container-card">
+          <div class="container-card-header">
+            <span class="name">Javaburn Main</span>
+            <span class="code">JAV-1</span>
+          </div>
+          <div class="detail">Size: 6m &nbsp;·&nbsp; Storage: Quaggafontein &nbsp;·&nbsp; Good standing: ✓</div>
+          <div class="detail" style="color: var(--warning);">⬤ Transport Booked — Paid &nbsp;·&nbsp; Slot: Wed 09:30–11:00</div>
+        </div>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type card">Card</span> Container card — shows name, code, size, current storage location, good standing badge (✓ / ✗), current year's delivery status, booked slot (if any)</li>
+          <li><span class="el-type button">Button</span> "Register new container" — opens the container registration flow (Section 2)</li>
+          <li><span class="el-type button">Button</span> "Book transport for [Year]" — starts the booking wizard (Section 4). Only enabled if at least one container is confirmed for this year.</li>
+          <li><span class="el-type link">Link</span> Per-card "View / Edit" — opens container detail view for editing fields, photos, etc.</li>
+          <li><span class="el-type status">Status</span> Year banner — "2027 Containers: 2 of 3 confirmed · 1 booked" (summary line at top)</li>
+          <li><span class="el-type link">Link</span> Per-card "Confirm for [Year]" — if this container hasn't been confirmed yet for the current edition</li>
+        </ul>
+
+        <div class="rule">A camp can have multiple containers — no theoretical limit. Each is identified by sequential codes (e.g. MAH-1, MAH-2, MAH-3).</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 1B — Empty State (No Containers)</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> Heading: "No containers yet"</li>
+          <li><span class="el-type text">Text</span> Explanation of what the container system is — storing supplies in containers that get transported to your camp's ERF during build week</li>
+          <li><span class="el-type button">Button</span> "Register your first container" — opens registration flow (Section 2)</li>
+        </ul>
+        <div class="design-flag">Tone and illustration for the empty state — make it welcoming, not clinical. This is likely a new camp's first encounter with the container system.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: REGISTER NEW CONTAINER ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">2</div>
+      <h2>Register New Container</h2>
+      <span class="section-desc">TC admin self-registers a new container</span>
+    </div>
+
+    <div class="note">The TC admin registers their own containers. AB may review the record, but there's no approval gate — once registered, the container exists in the system and can be booked.</div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 2A — Container Registration Form</h3>
+        <span class="screen-tag tag-modal">Modal / Page</span>
+      </div>
+      <div class="screen-body">
+        <table class="field-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Required</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Container Name</td>
+              <td>Text input</td>
+              <td><span class="req">Required</span></td>
+              <td>Human-readable name. E.g. "Javaburn Main", "Kitchen Container"</td>
+            </tr>
+            <tr>
+              <td>Container Code</td>
+              <td>Text input</td>
+              <td><span class="req">Required</span></td>
+              <td>The unique code painted on the container's side. Used for all on-site identification. E.g. "JAV-1". System validates uniqueness.</td>
+            </tr>
+            <tr>
+              <td>Size</td>
+              <td>Radio / Select</td>
+              <td><span class="req">Required</span></td>
+              <td>6m or 12m. A 12m container counts as 2 convoy capacity units.</td>
+            </tr>
+            <tr>
+              <td>Current Storage Location</td>
+              <td>Select dropdown</td>
+              <td><span class="req">Required</span></td>
+              <td>Options: Quaggafontein (good standing only), Danie's Yard, Frans' Yard, Cape Town. List is managed by AB admins.</td>
+            </tr>
+            <tr>
+              <td>Photos</td>
+              <td>Image upload (multi)</td>
+              <td><span class="config">AB configurable</span></td>
+              <td>Potential photos: each side, close-up of code, inside. AB decides which are required vs optional each year.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type button">Button</span> "Register container" — validates and saves</li>
+          <li><span class="el-type link">Link</span> "Cancel" — returns to container list</li>
+        </ul>
+
+        <div class="decision">
+          <span class="q">Does the TC select Quaggafontein as storage?</span>
+          <div class="paths">
+            <div class="path">
+              <strong>If good standing = NO</strong>
+              Quaggafontein is greyed out / unavailable in the dropdown. Tooltip explains: "Quagga storage requires good standing (2 active years + cammo paint)."
+            </div>
+            <div class="path">
+              <strong>If good standing = YES</strong>
+              Quaggafontein is available and free. Other locations show their annual cost.
+            </div>
+          </div>
+        </div>
+
+        <div class="design-flag">How does good standing get set? This is managed by the AB Container Coordinator — they mark containers as good standing. The TC admin can see the status but can't change it.</div>
+
+        <div class="rule">Container code must be globally unique across all camps. The system should validate this on save and show a clear error if the code is already taken.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓ <span class="label">On successful registration</span></div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 2B — Registration Success</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> "Container registered successfully" — confirmation message with the container name and code</li>
+          <li><span class="el-type button">Button</span> "Register another container" — loops back to 2A</li>
+          <li><span class="el-type button">Button</span> "Back to containers" — returns to the container list (1A)</li>
+          <li><span class="el-type button">Button</span> "Book transport now" — jumps straight into the booking wizard (Section 4) if bookings are open</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3: ANNUAL CONFIRMATION ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">3</div>
+      <h2>Annual Confirmation</h2>
+      <span class="section-desc">Confirm which containers are coming to this year's event</span>
+    </div>
+
+    <div class="note">For returning camps, containers persist year to year. Before booking transport, the TC admin must confirm which containers they're bringing this edition. This is a separate step from booking — it tells the system (and AB) which containers are active this year.</div>
+
+    <div class="decision">
+      <span class="q">Has the TC confirmed containers for this year's edition?</span>
+      <div class="paths">
+        <div class="path">
+          <strong>NOT YET</strong>
+          A banner on the container dashboard prompts: "Confirm your containers for [Year]". The "Book transport" button is disabled until at least one container is confirmed.
+        </div>
+        <div class="path">
+          <strong>DONE</strong>
+          Banner disappears. Confirmed containers show an "[Year] ✓" badge. Unconfirmed containers show "Not attending [Year]". "Book transport" button is enabled.
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 3A — Confirm Containers for [Year]</h3>
+        <span class="screen-tag tag-modal">Modal / Page</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Shows all the camp's registered containers. The TC admin ticks which ones are coming this year.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type checkbox">Checkbox</span> Per-container row: checkbox + container name + code + size + storage location</li>
+          <li><span class="el-type text">Text</span> "Select which containers your camp is bringing to AfricaBurn [Year]. Unselected containers will be marked as not attending."</li>
+          <li><span class="el-type button">Button</span> "Confirm selection" — saves the selections</li>
+          <li><span class="el-type link">Link</span> "Cancel" — returns to container list</li>
+        </ul>
+
+        <div class="rule">Unconfirmed containers get status "Not being used at AB this year" (state 1 in the delivery lifecycle). Confirmed containers become eligible for booking. This can be revisited — a TC admin can confirm or unconfirm a container until it has a booking.</div>
+
+        <div class="design-flag">Should the TC admin also be able to update container details (storage location, photos) from this screen, or is that a separate edit flow?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: BOOKING WIZARD ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">4</div>
+      <h2>Booking Wizard</h2>
+      <span class="section-desc">Multi-step booking for one or more containers</span>
+    </div>
+
+    <div class="note">The wizard handles multiple containers in a single pass, ending with one bundled Yoco payment. The TC admin can also return later to book additional containers in a second pass.</div>
+
+    <!-- Step 1: Select containers -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Step 1 — Select Containers to Book</h3>
+        <span class="screen-tag tag-wizard">Wizard Step</span>
+      </div>
+      <div class="screen-body">
+        <div class="wizard-steps">
+          <div class="wizard-step current"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Shows only containers confirmed for this year that don't already have a booking.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type checkbox">Checkbox</span> Per-container row: tick to include in this booking. Shows name, code, size, storage location.</li>
+          <li><span class="el-type text">Text</span> If all confirmed containers are already booked: "All your containers are already booked for [Year]. You can register a new container if needed."</li>
+          <li><span class="el-type button">Button</span> "Next" — proceeds to Step 2 for the first selected container</li>
+          <li><span class="el-type link">Link</span> "Cancel" — exits wizard, returns to container list</li>
+        </ul>
+
+        <div class="rule">If a camp has only one unbooked container, this step can be auto-skipped (pre-selected), but still shown briefly for confirmation.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓</div>
+
+    <!-- Step 2: Per-container details -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Step 2 — Container Details (repeated per container)</h3>
+        <span class="screen-tag tag-wizard">Wizard Step</span>
+      </div>
+      <div class="screen-body">
+        <div class="wizard-steps">
+          <div class="wizard-step done"></div>
+          <div class="wizard-step current"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">This step repeats for each selected container. A sub-header shows "Container 1 of 3: JAV-1" to track progress.</p>
+
+        <table class="field-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Required</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Confirm details</td>
+              <td>Read-only summary</td>
+              <td>—</td>
+              <td>Shows name, code, size, current storage location. TC confirms these are correct or edits them.</td>
+            </tr>
+            <tr>
+              <td>Photos</td>
+              <td>Image upload (multi)</td>
+              <td><span class="config">AB configurable</span></td>
+              <td>If photos were uploaded at registration, they're shown here. TC can replace or add. AB configures which are required to proceed with booking.</td>
+            </tr>
+            <tr>
+              <td>Post-event storage location</td>
+              <td>Select dropdown</td>
+              <td><span class="req">Required</span></td>
+              <td>Where the container goes after the event. Pre-filled with current storage location but can be changed. This determines the storage cost in the bundled price.</td>
+            </tr>
+            <tr>
+              <td>Priority reason</td>
+              <td>Text input or select</td>
+              <td><span class="config">AB configurable</span></td>
+              <td>Why the TC needs a specific slot. E.g. "Tent setup", "Perishable goods", "Heavy infrastructure". Helps AB understand scheduling needs.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type link">Link</span> "Edit container details" — expands the read-only summary into editable fields</li>
+          <li><span class="el-type button">Button</span> "Next container" / "Next" — moves to the next container, or to Step 3 if this was the last one</li>
+          <li><span class="el-type link">Link</span> "Back" — returns to previous container or Step 1</li>
+        </ul>
+
+        <div class="decision">
+          <span class="q">Does this container's storage location change affect the journey route?</span>
+          <div class="paths">
+            <div class="path">
+              <strong>Quaggafontein containers</strong>
+              One journey: Quagga → Site. Simpler, lower transport cost.
+            </div>
+            <div class="path">
+              <strong>Off-site containers (Danie's / Frans' / Cape Town)</strong>
+              Two-stage journey: Storage → Quagga (in advance), then Quagga → Site (at booked slot). Higher transport cost. The first stage is managed by AB/contractor — TC doesn't book it.
+            </div>
+          </div>
+        </div>
+
+        <div class="rule">The post-event storage location choice affects the bundled price. If a TC moves from Danie's to Quaggafontein (now that they have good standing), storage becomes free, but Quagga is only available to good-standing containers.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓</div>
+
+    <!-- Step 3: Request preferred slot -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Step 3 — Request Preferred Delivery Slot</h3>
+        <span class="screen-tag tag-wizard">Wizard Step</span>
+      </div>
+      <div class="screen-body">
+        <div class="wizard-steps">
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step current"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The TC indicates their preferred delivery time window during build week. This is a <strong>request, not a confirmed booking</strong> — AB will review all requests after the booking deadline and assign final slots based on priorities, capacity, and logistics.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> "Tell us when you'd prefer your containers delivered during build week. The AB team will assign final delivery slots after the booking deadline, based on all requests and priorities."</li>
+          <li><span class="el-type card">Card</span> Slot cards — one per available time window. Each shows: date (e.g. "Monday 20 April"), time range (e.g. "08:00–09:30"). No capacity indicators — this is a preference, not a live booking.</li>
+          <li><span class="el-type radio">Radio</span> Select one preferred slot for all containers in this booking (default)</li>
+          <li><span class="el-type toggle">Toggle</span> "Request different slots per container" — if toggled ON, shows per-container slot preference instead of one shared preference</li>
+          <li><span class="el-type button">Button</span> "Next" — proceeds to Step 4</li>
+          <li><span class="el-type link">Link</span> "Back" — returns to Step 2</li>
+        </ul>
+
+        <div class="note">All slot requests are collected before the booking deadline. After the deadline, the AB Container Coordinator reviews all requests together and assigns actual slots based on priorities, container sizes, convoy capacity, and logistics. The TC is then notified of their assigned slot (see Section 5B).</div>
+
+        <div class="rule">Priority reason (captured in Step 2) is key here — it's what AB uses to decide which camps get their preferred slot vs which need to be moved. The combination of priority reason + preferred slot tells AB what the camp needs and why.</div>
+
+        <div class="design-flag">How to display the slot picker — calendar grid view vs list view vs timeline. Consider that build week is typically Mon–Fri with 3-4 slots per day, so ~15-20 slots total. Since this is a preference (not a live booking), the UI can be simpler — no capacity indicators needed.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓</div>
+
+    <!-- Step 4: Drop-off & Collection Person -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Step 4 — Drop-off Location & Collection Person</h3>
+        <span class="screen-tag tag-wizard">Wizard Step</span>
+      </div>
+      <div class="screen-body">
+        <div class="wizard-steps">
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step current"></div>
+          <div class="wizard-step"></div>
+          <div class="wizard-step"></div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">ERF is auto-populated from the camp profile, and the TC nominates who will receive the delivery on site.</p>
+
+        <table class="field-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Event Drop-off Location — ERF</td>
+              <td>Read-only (auto-populated)</td>
+              <td>Pulled from camp profile once placement is confirmed by AB. If not yet confirmed, shows "Pending placement — will be assigned before build week."</td>
+            </tr>
+            <tr>
+              <td>Event Drop-off Location — Code</td>
+              <td>Read-only (auto-populated)</td>
+              <td>E.g. "DHA, 2ish Binnekring". Also from camp profile.</td>
+            </tr>
+            <tr>
+              <td>Collection Person — Name</td>
+              <td>Text input</td>
+              <td><span class="req">Required</span>. The person who must physically be at the ERF when the truck arrives.</td>
+            </tr>
+            <tr>
+              <td>Collection Person — Phone</td>
+              <td>Phone input</td>
+              <td><span class="req">Required</span>. Must be a valid SA mobile number. Driver may call if needed.</td>
+            </tr>
+            <tr>
+              <td>Collection Person — Account</td>
+              <td>Email or user lookup</td>
+              <td><span class="req">Required</span>. The collection person must have an account in the system. This links them to the camp so they can signal "ready to receive" via the app.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type text">Text</span> Explanation: "The collection person must be physically at your camp's ERF when the truck arrives. They'll need to walk to the central wifi point to signal 'ready to receive' via the app."</li>
+          <li><span class="el-type checkbox">Checkbox</span> "I am the collection person" — auto-fills with the TC admin's own details</li>
+          <li><span class="el-type button">Button</span> "Next" — proceeds to Step 5</li>
+          <li><span class="el-type link">Link</span> "Back"</li>
+        </ul>
+
+        <div class="note">The collection person is shared across all containers in this booking — one person receives all of them. This person needs a proper account in the system (not magic link / PIN).</div>
+
+        <div class="rule">ERF may not be populated yet at booking time — both orderings (book first, placed later OR placed first, book later) are valid. The system must allow booking without ERF but it must be present by delivery time. AB assigns ERF through the placement process.</div>
+
+        <div class="design-flag">If the collection person doesn't have an account yet, should there be an inline invite flow? E.g. "This person doesn't have an account — send them an invite?"</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓</div>
+
+    <!-- Step 5: Review & Pricing -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Step 5 — Review & Pricing Breakdown</h3>
+        <span class="screen-tag tag-wizard">Wizard Step</span>
+      </div>
+      <div class="screen-body">
+        <div class="wizard-steps">
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step current"></div>
+          <div class="wizard-step"></div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Full summary of everything being booked, with a transparent pricing breakdown before payment.</p>
+
+        <p style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--accent);">Per-container summary:</p>
+        <ul class="el-list">
+          <li><span class="el-type card">Card</span> Per-container review card — name, code, size, current storage → post-event storage, requested slot, priority reason. Each has an "Edit" link to jump back to the relevant step.</li>
+        </ul>
+
+        <p style="font-size: 13px; font-weight: 600; margin: 16px 0 8px; color: var(--accent);">Shared details:</p>
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> Drop-off: ERF + code (or "Pending placement")</li>
+          <li><span class="el-type text">Text</span> Collection person: name, phone, account</li>
+        </ul>
+
+        <p style="font-size: 13px; font-weight: 600; margin: 16px 0 8px; color: var(--accent);">Pricing breakdown:</p>
+        <div class="pricing">
+          <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 8px; font-weight: 600;">CONTAINER 1: JAV-1 (6m · Quagga → Site)</div>
+          <div class="pricing-row"><span class="label">Transport to event (Quagga → Site)</span><span class="amount">R ___</span></div>
+          <div class="pricing-row"><span class="label">Transport from event (Site → Quagga)</span><span class="amount">R ___</span></div>
+          <div class="pricing-row"><span class="label">Storage — Quaggafontein (next year)</span><span class="amount">FREE</span></div>
+
+          <div style="font-size: 12px; color: var(--text-dim); margin: 14px 0 8px; font-weight: 600;">CONTAINER 2: JAV-2 (12m · Danie's → Site via Quagga)</div>
+          <div class="pricing-row"><span class="label">Transport to event (Danie's → Site via Quagga)</span><span class="amount">R ___</span></div>
+          <div class="pricing-row"><span class="label">Transport from event (Site → Danie's)</span><span class="amount">R ___</span></div>
+          <div class="pricing-row"><span class="label">Storage — Danie's Yard (next year)</span><span class="amount">R ___</span></div>
+
+          <div class="pricing-row total"><span>TOTAL</span><span>R ___</span></div>
+        </div>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type button">Button</span> "Pay via Yoco — R ___" — proceeds to Yoco payment (Step 6)</li>
+          <li><span class="el-type link">Link</span> "Back" — returns to Step 4</li>
+          <li><span class="el-type link">Link</span> "Save as draft" — saves the booking without paying, returns to dashboard. Status becomes "Transport Booked — Unpaid".</li>
+        </ul>
+
+        <div class="rule">All costs are configurable by AB admins. The TC sees a single bundled price — transport to + from + storage for each container — paid in one Yoco transaction.</div>
+
+        <div class="design-flag">Should the pricing breakdown show each line item, or just the per-container subtotal + grand total? Both options shown here — the per-line version is more transparent.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓</div>
+
+    <!-- Step 6: Payment -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Step 6 — Yoco Payment</h3>
+        <span class="screen-tag tag-external">External</span>
+      </div>
+      <div class="screen-body">
+        <div class="wizard-steps">
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step done"></div>
+          <div class="wizard-step current"></div>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Redirects to or embeds the Yoco payment gateway for the bundled total.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> "You're paying R ___ for container transport, collection, and storage."</li>
+          <li><span class="el-type text">Text</span> Yoco payment form — card details, EFT, or other supported methods</li>
+        </ul>
+
+        <div class="decision">
+          <span class="q">Payment outcome?</span>
+          <div class="paths">
+            <div class="path">
+              <strong>SUCCESS</strong>
+              All containers move to status "Transport Requested — Paid". Confirmation shown. Go to Screen 4G. The slot is not yet confirmed — AB will assign the final slot after the booking deadline.
+            </div>
+            <div class="path">
+              <strong>FAILURE</strong>
+              Payment error shown with option to retry or save as draft (unpaid). Booking is preserved — status stays "Transport Booked — Unpaid".
+            </div>
+            <div class="path">
+              <strong>CANCELLED</strong>
+              Returns to Step 5 review screen. Nothing is lost.
+            </div>
+          </div>
+        </div>
+
+        <div class="design-flag">Yoco integration approach — embedded widget vs redirect. Redirect is simpler but breaks the wizard flow. Embedded feels more seamless.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓ <span class="label">Payment successful</span></div>
+
+    <!-- Booking confirmation -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 4G — Request Submitted</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> "Transport request submitted and paid!" — success message with booking reference number</li>
+          <li><span class="el-type text">Text</span> Summary: which containers, requested slot(s), total paid, collection person</li>
+          <li><span class="el-type text">Text</span> "Your preferred slot has been noted. The AB team will assign final delivery slots after the booking deadline ([date]). You'll be notified of your confirmed slot."</li>
+          <li><span class="el-type text">Text</span> "Your collection person ([name]) will need to signal 'ready to receive' via the app on delivery day. Reminder: the only wifi is at the central point."</li>
+          <li><span class="el-type button">Button</span> "Back to containers" — returns to the container list, now showing updated statuses</li>
+          <li><span class="el-type button">Button</span> "Book more containers" — if there are unbooked containers, loops back to Step 1</li>
+        </ul>
+
+        <div class="note">System sends a confirmation notification (email and/or in-app) to the TC admin and the nominated collection person. Status is "Transport Requested — Paid" (not yet confirmed).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5: POST-BOOKING DASHBOARD ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">5</div>
+      <h2>Post-Booking Dashboard</h2>
+      <span class="section-desc">What the TC admin sees after booking</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 5A — Container List (Post-Booking)</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The container cards now show live delivery status, updating as the container moves through the lifecycle. The TC admin's view is read-only for logistics states — they can see where things are, but the status transitions are driven by the driver and AB.</p>
+
+        <p style="font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--accent);">Delivery statuses visible to the TC admin:</p>
+
+        <div class="lifecycle">
+          <div class="lifecycle-arrow">TC actions ▸</div>
+          <div class="state tc-visible">Not being used</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible">Requested — Unpaid</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible">Requested — Paid</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible" style="border-color: var(--warning); color: var(--warning);">Slot Assigned (awaiting)</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible">Slot Confirmed</div>
+        </div>
+        <div class="lifecycle">
+          <div class="lifecycle-arrow">AB / Driver ▸</div>
+          <div class="state behind-scenes">Ready for Pickup</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state behind-scenes">In Transit to Quagga</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible">Ready at Quagga</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible">In Transit to Site</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state tc-visible">Ready for Drop-off</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state active">Delivered ✓</div>
+        </div>
+        <div class="lifecycle">
+          <div class="lifecycle-arrow">Post-event ▸</div>
+          <div class="state behind-scenes">Scheduled for Collection</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state behind-scenes">In Transit — Post</div>
+          <div class="lifecycle-arrow">→</div>
+          <div class="state active">Returned to Storage ✓</div>
+        </div>
+
+        <ul class="el-list" style="margin-top: 16px;">
+          <li><span class="el-type card">Card</span> Updated container cards — now showing: delivery status with colour indicator, requested slot (or assigned slot once confirmed), collection person, payment status</li>
+          <li><span class="el-type link">Link</span> "View booking details" — expands to show full booking: pricing paid, slot, collection person, priority reason, photos</li>
+          <li><span class="el-type link">Link</span> "Request change" — opens change request flow (Section 6)</li>
+          <li><span class="el-type status">Status</span> When status = "Ready for Drop-off" or "In Transit to Site": card highlights with a visual alert so the TC admin knows to ensure the collection person is ready</li>
+        </ul>
+
+        <div class="note">The TC admin can't change statuses — they're a viewer of the logistics pipeline. Their main post-booking actions are: viewing status, responding to slot assignment, requesting changes, and ensuring the collection person is prepared.</div>
+      </div>
+    </div>
+
+    <!-- Slot Assignment Notification -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 5B — Slot Assignment Notification</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">After the booking deadline, AB reviews all requests and assigns delivery slots. The TC admin receives a notification (email + in-app) with their assigned slot for each container.</p>
+
+        <div class="decision">
+          <span class="q">Does the assigned slot match the TC's requested slot?</span>
+          <div class="paths">
+            <div class="path">
+              <strong>SAME AS REQUESTED</strong>
+              The slot is auto-confirmed. Container status moves to "Slot Confirmed". The TC sees a notification: "Your delivery slot has been confirmed: [day] [time]."
+            </div>
+            <div class="path">
+              <strong>DIFFERENT FROM REQUESTED</strong>
+              The TC is notified: "AB has assigned you a different slot: [day] [time] (you requested [day] [time])." They have a chance to respond.
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size: 13px; font-weight: 600; margin: 16px 0 8px; color: var(--accent);">When the assigned slot differs from the request:</p>
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> "AB has assigned your containers to: [Day] [Time]. You requested [Day] [Time]."</li>
+          <li><span class="el-type text">Text</span> AB may include a reason: "Your requested slot was oversubscribed — this was the closest available."</li>
+          <li><span class="el-type button">Button</span> "Accept this slot" — confirms the assigned slot. Status moves to "Slot Confirmed".</li>
+          <li><span class="el-type button">Button</span> "Request a different slot" — opens a change request (Section 6) pre-filled with "Delivery slot" selected. AB reviews and may approve or offer another alternative.</li>
+        </ul>
+
+        <div class="rule">If the assigned slot matches the requested slot, it auto-confirms — no action needed from the TC. If different, the TC must either accept or request a change. AB should set a response deadline (e.g. 48 hours) after which the assigned slot is auto-confirmed.</div>
+
+        <div class="design-flag">How prominent should the "different slot" notification be? Consider: a banner on the dashboard, an in-app notification badge, and/or an email. The TC needs to respond, so it should be hard to miss.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6: REQUEST BOOKING CHANGE ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">6</div>
+      <h2>Request Booking Change</h2>
+      <span class="section-desc">Post-payment changes go through AB</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 6A — Request Change</h3>
+        <span class="screen-tag tag-modal">Modal</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">After payment, the TC admin can't self-service changes. They submit a request which AB reviews.</p>
+
+        <table class="field-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>What do you want to change?</td>
+              <td>Multi-select checkboxes</td>
+              <td>Options: Delivery slot, Collection person, Post-event storage location, Cancel booking, Other</td>
+            </tr>
+            <tr>
+              <td>New preferred slot</td>
+              <td>Slot picker (conditional)</td>
+              <td>Only shown if "Delivery slot" is selected. Shows available slots with capacity.</td>
+            </tr>
+            <tr>
+              <td>New collection person</td>
+              <td>Name + phone + account (conditional)</td>
+              <td>Only shown if "Collection person" is selected.</td>
+            </tr>
+            <tr>
+              <td>New storage location</td>
+              <td>Select (conditional)</td>
+              <td>Only shown if "Post-event storage" is selected. May affect pricing — noted.</td>
+            </tr>
+            <tr>
+              <td>Additional notes</td>
+              <td>Text area</td>
+              <td>Free-text explanation.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type button">Button</span> "Submit request" — sends to AB Container Coordinator</li>
+          <li><span class="el-type link">Link</span> "Cancel" — returns to container list</li>
+        </ul>
+
+        <div class="decision">
+          <span class="q">AB reviews the change request:</span>
+          <div class="paths">
+            <div class="path">
+              <strong>APPROVED</strong>
+              TC receives notification that the change was approved. Booking details update on their dashboard. If there's a pricing difference (e.g. storage location change), AB handles the refund/charge.
+            </div>
+            <div class="path">
+              <strong>DENIED / ALTERNATIVE OFFERED</strong>
+              TC receives notification with reason and/or alternative suggestion. They can accept the alternative or keep their current booking.
+            </div>
+          </div>
+        </div>
+
+        <div class="design-flag">Should certain changes be self-service (e.g. updating collection person details) while others require AB approval (e.g. slot change)? The scope says all post-pay changes go through AB, but some low-risk changes could be self-service for a better experience.</div>
+
+        <div class="rule">Cancellation / refund policy: TBD with AfricaBurn. The system needs to handle: full cancellation (what refund?), partial cancellation (one container out of several), and the downstream effect on slot capacity. The TC admin should see clear messaging about what cancellation means financially before confirming.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 7: CONTAINER DETAIL / EDIT ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">7</div>
+      <h2>Container Detail & Edit</h2>
+      <span class="section-desc">Viewing and updating a single container's permanent record</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 7A — Container Detail View</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Full detail view of a single container — its permanent record plus current-year booking status.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> Container name, code, size</li>
+          <li><span class="el-type text">Text</span> Current storage location</li>
+          <li><span class="el-type status">Status</span> Good standing: ✓ / ✗ (with explanation if ✗)</li>
+          <li><span class="el-type photo">Photo</span> Photo gallery — all uploaded photos with labels (left side, right side, code close-up, inside)</li>
+          <li><span class="el-type status">Status</span> Current year delivery status + booking details (if booked)</li>
+          <li><span class="el-type button">Button</span> "Edit container" — switches to edit mode</li>
+          <li><span class="el-type link">Link</span> "Back to containers"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="arrow">↓ <span class="label">"Edit container"</span></div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 7B — Edit Container</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The TC admin can update the container's permanent details. Some fields may be locked if a booking is active.</p>
+
+        <table class="field-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Editable?</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Container Name</td>
+              <td>✓ Always</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Container Code</td>
+              <td>✓ Always (validated)</td>
+              <td>Uniqueness check on save. Changing this is rare — may want a confirmation step.</td>
+            </tr>
+            <tr>
+              <td>Size</td>
+              <td>⚠ Only if no active booking</td>
+              <td>Changing size affects convoy capacity calculation. If a booking exists, this requires a change request through AB.</td>
+            </tr>
+            <tr>
+              <td>Current Storage Location</td>
+              <td>⚠ Only if no active booking</td>
+              <td>Affects journey route and pricing. If booked, needs AB change request.</td>
+            </tr>
+            <tr>
+              <td>Photos</td>
+              <td>✓ Always</td>
+              <td>Can add, replace, or remove photos at any time.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type button">Button</span> "Save changes"</li>
+          <li><span class="el-type link">Link</span> "Cancel" — discards changes</li>
+        </ul>
+
+        <div class="rule">If a container has an active booking (status 2–9), size and storage location changes are locked and must go through the change request flow. The UI should explain why these fields are locked.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 8: DRAFT / UNPAID BOOKING ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">8</div>
+      <h2>Draft & Unpaid Bookings</h2>
+      <span class="section-desc">Returning to complete or pay for a booking</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 8A — Unpaid Booking Banner</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">If a TC admin saved a booking as draft or if payment failed, the container dashboard shows a prominent banner.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type status">Status</span> Container cards show "Transport Booked — Unpaid" in orange/warning state</li>
+          <li><span class="el-type text">Text</span> Banner at top: "You have unpaid bookings. Complete payment to secure your delivery slot."</li>
+          <li><span class="el-type button">Button</span> "Complete payment — R ___" — jumps directly to Step 5 (review) then Step 6 (pay)</li>
+          <li><span class="el-type link">Link</span> "Edit booking" — reopens the wizard at Step 1 with all details pre-filled</li>
+          <li><span class="el-type link">Link</span> "Cancel booking" — removes the booking, containers return to confirmed-but-unbooked state</li>
+        </ul>
+
+        <div class="rule">Unpaid bookings hold a slot temporarily. AB should define how long a slot is held (e.g. 48 hours) before it's released back to the pool. The TC admin should see a visible countdown or deadline — e.g. "Pay by [date/time] or this slot will be released."</div>
+
+        <div class="rule">Booking deadline: TBD with AfricaBurn. Key questions: When do bookings open? Is there a cutoff? What happens to unpaid bookings after the deadline — auto-cancelled, or AB follows up manually? This affects the TC-facing messaging and urgency indicators.</div>
+
+        <div class="design-flag">Should unpaid bookings expire automatically, or does AB manually release them? If automatic, what's the grace period? The UI should show the expiry state clearly — either a countdown timer or a "deadline passed, slot released" message.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 9: EDGE CASES ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">9</div>
+      <h2>Edge Cases & Error States</h2>
+      <span class="section-desc">What happens when things go sideways</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Registration Not Approved</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> Container tab is visible in TC dashboard but shows locked state</li>
+          <li><span class="el-type text">Text</span> "Container transport is available once your camp registration is approved. Your registration is currently [status]."</li>
+          <li><span class="el-type link">Link</span> "Go to registration" — link to the registration section</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Bookings Not Yet Open</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> TC can register and confirm containers, but the "Book transport" button shows "Bookings open [date]" instead</li>
+          <li><span class="el-type text">Text</span> "Transport bookings for [Year] open on [date]. You can register and confirm your containers now so you're ready."</li>
+        </ul>
+        <div class="design-flag">Should there be a "notify me when bookings open" option?</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: ERF Not Yet Assigned</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> In wizard Step 4 and on the dashboard: "Your camp's ERF hasn't been assigned yet. You can still book — the drop-off location will be confirmed once placement is finalised."</li>
+          <li><span class="el-type text">Text</span> This is a valid state — booking without ERF is allowed. ERF populates automatically when AB assigns placement.</li>
+        </ul>
+        <div class="rule">Both orderings are valid: book-then-place and place-then-book. The system must handle either gracefully.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: TC Doesn't Respond to Slot Assignment</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> If the TC doesn't accept or challenge an assigned slot within the response window (e.g. 48 hours), the assigned slot is auto-confirmed. The TC is notified: "Your delivery slot has been confirmed: [day] [time]."</li>
+        </ul>
+        <div class="rule">Auto-confirmation after the response deadline prevents slot assignment from stalling. The TC can still request a change after auto-confirmation via the normal change request flow (Section 6).</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Container Code Conflict</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> On container registration: "The code '[CODE]' is already registered to another camp. Container codes must be unique — check the code painted on your container."</li>
+          <li><span class="el-type text">Text</span> If the TC believes this is an error: "If this is your container, contact AB to resolve the conflict."</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Good Standing Change After Booking</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> If AB revokes good standing after a container is booked with Quagga as post-event storage: AB Container Coordinator contacts the camp to arrange alternative storage. This is a manual intervention, not automated.</li>
+        </ul>
+        <div class="note">Good standing changes are rare and handled by AB manually. The system should flag this to the coordinator but not auto-change bookings.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Multiple Booking Passes</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> A camp can run the booking wizard multiple times — e.g. book 2 containers now, register a 3rd later, and book it separately. Each pass is a separate Yoco transaction.</li>
+          <li><span class="el-type text">Text</span> The dashboard shows all bookings together regardless of when they were made.</li>
+        </ul>
+        <div class="rule">Each booking wizard pass = one Yoco transaction. But the dashboard view unifies all containers and their statuses.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

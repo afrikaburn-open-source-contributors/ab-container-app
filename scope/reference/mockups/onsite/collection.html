@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On-site — Collection Person Mockups</title>
+<link rel="stylesheet" href="../assets/mockup-shared.css">
+<link rel="stylesheet" href="../assets/tc-app.css">
+</head>
+<body>
+
+<div class="mk-topbar">
+  <a class="back" href="../index.html">← All mockups</a>
+  <h1>Collection Person — On-Site (Offline-First)</h1>
+  <div class="mk-tags">
+    <span class="mk-tag accent">On-site role</span>
+    <span class="mk-tag">Mobile · 390px</span>
+    <span class="mk-tag">Magic link</span>
+    <span class="mk-tag">Phase 3</span>
+  </div>
+</div>
+
+<div class="mk-container">
+
+  <p class="mk-intro">
+    The lightweight experience for the <strong>mandated collection person</strong> — the one screen-set that has
+    to survive the Tankwa's hard constraint: <strong>no cellular, no wifi anywhere except a single box at the
+    centre of the site.</strong> Every on-site action means physically walking to that box. This flow is designed
+    around that reality — offline by default, cached delivery details, and actions that queue until the person
+    reaches wifi. Nominated as Kim van Zyl in the <a href="../tc/containers.html">container booking</a> (screen 9).
+  </p>
+
+  <div class="mk-note">
+    <strong>Design decision (reconciles two source docs):</strong> the master brief calls for a
+    <strong>lightweight magic-link / PIN experience, no full account</strong>; the container flow doc says the
+    collection person must be "linked to the camp". This flow does both — a magic link (no password) drops Kim
+    into a single-purpose view tied to DHA's booking. It is deliberately <em>not</em> the full TC app.
+  </div>
+
+  <div class="mk-jump">
+    <a href="#stage-in">1 · Getting in</a>
+    <a href="#stage-offline">2 · The offline reality</a>
+    <a href="#stage-day">3 · Delivery day</a>
+    <a href="#stage-problem">4 · Something's wrong</a>
+    <a href="#questions">Open questions</a>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 1: GETTING IN -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-in">
+    <div class="mk-stage-head">
+      <div class="num">1</div><h2>Getting In</h2>
+      <div class="desc">Magic link from SMS/email — no password, no app store</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 1. Magic link landing -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>08:02</span><span class="icons">📵 No signal</span></div>
+          <div class="app-body center magic" style="justify-content:center;gap:16px;">
+            <div style="display:flex;justify-content:center;"><div class="brand-mark">🔥</div></div>
+            <span class="badge-role">Container collection</span>
+            <div>
+              <div style="font-size:22px;font-weight:800;">Hi Kim 👋</div>
+              <p style="font-size:14px;color:var(--ab-muted);margin-top:8px;max-width:280px;margin-left:auto;margin-right:auto;">
+                You're the collection person for <b style="color:var(--ab-ink);">The Department of Homely Affairs</b>.
+                Confirm it's you to see your delivery.
+              </p>
+            </div>
+            <div class="card" style="text-align:left;">
+              <div class="field"><label>Last 4 digits of your phone</label><div class="input focus" style="letter-spacing:6px;text-align:center;">3842</div></div>
+            </div>
+            <div class="btn btn-primary" style="width:100%;">Confirm — it's me</div>
+            <div class="footer-note">No password needed. This link is just for you and works on this phone.</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">1</span> Magic-link landing</h4>
+          <p>Kim taps the link in an SMS/email and confirms with the last 4 digits of the phone AB already has on file. No account creation, no app download — works in a mobile browser.</p>
+        </div>
+      </div>
+
+      <!-- 2. Pre-arrival prep (online, before the event) -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>08:03</span><span class="icons">📶 100%</span></div>
+          <div class="app-header"><div><h1>Your delivery</h1><div class="sub">DHA · AfricaBurn 2027</div></div></div>
+          <div class="app-body">
+            <div class="net-banner online"><span class="ic">📶</span><div class="tx"><b>You're online</b><span>Details saved to this phone for offline use on site.</span></div></div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">CONTAINERS ARRIVING</div>
+              <div class="stack-8" style="margin-top:8px;">
+                <div class="ctr-card" style="border:none;padding:0;"><div class="top"><span class="name">DHA Main</span><span class="code">DHA-1</span></div><div class="specs">6&nbsp;m</div></div>
+                <div class="ctr-card" style="border:none;padding:0;"><div class="top"><span class="name">DHA Kitchen</span><span class="code">DHA-2</span></div><div class="specs">12&nbsp;m</div></div>
+              </div>
+            </div>
+            <div class="banner info"><span class="ic">📅</span><span><b>Slot: Mon 19 April, 09:30–11:00</b> at ERF GOW.</span></div>
+            <div class="banner warn"><span class="ic">📡</span><span><b>Important:</b> there's no signal on site. To send "I'm ready" or refresh, you'll need to walk to the wifi box at the centre. We'll show you where.</span></div>
+            <div class="grow"></div>
+            <div class="btn btn-secondary">How this works on site</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">2</span> Pre-arrival prep (online)</h4>
+          <p>Before heading into the desert — while still on signal — the app caches everything Kim needs and sets expectations about the offline reality ahead.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 2: OFFLINE REALITY -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-offline">
+    <div class="mk-stage-head">
+      <div class="num">2</div><h2>The Offline Reality</h2>
+      <div class="desc">On site, no signal — cached data works, actions queue</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 3. Offline home -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:05</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div><h1>Your delivery</h1><div class="sub">DHA · today</div></div></div>
+          <div class="app-body">
+            <div class="net-banner offline"><span class="ic">📵</span><div class="tx"><b>No signal — offline mode</b><span>Showing your saved details. Last updated 08:03.</span></div></div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">TODAY'S SLOT</div>
+              <div style="font-size:19px;font-weight:800;margin-top:4px;">Mon 19 Apr · 09:30–11:00</div>
+              <div style="display:flex;gap:8px;margin-top:8px;align-items:center;"><span class="code-pill">ERF GOW</span><span class="code-pill">2ish Binnekring</span></div>
+              <div style="font-size:12.5px;color:var(--ab-muted);margin-top:8px;">2 containers · DHA-1 (6&nbsp;m), DHA-2 (12&nbsp;m)</div>
+            </div>
+            <div class="big-action go">
+              <span class="ic">📡</span>
+              I'm ready to receive
+              <span class="big-action sub">You'll need to walk to wifi to send this</span>
+            </div>
+            <div class="btn btn-secondary">Where's the wifi box?</div>
+            <div class="btn btn-ghost" style="color:var(--st-rejected);">Report a problem</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">3</span> Offline home</h4>
+          <p>The default on-site state. Cached slot, ERF and container details render with no signal. The dark offline banner is honest about staleness ("last updated 08:03"). The primary action is upfront that it needs wifi to send.</p>
+        </div>
+      </div>
+
+      <!-- 4. Where's the wifi -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:06</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Wifi box</h1></div></div>
+          <div class="app-body">
+            <div class="wifi-hero">
+              <div class="pin">📍</div>
+              <h3>Walk to the centre</h3>
+              <p>The only wifi is one box at the centre of the site. Walk there to send your "ready" signal and refresh your delivery status, then walk back to your ERF.</p>
+              <div class="map"></div>
+            </div>
+            <div class="card stack-12">
+              <div style="display:flex;gap:11px;align-items:flex-start;"><div style="font-size:18px;">🚶</div><div style="font-size:13px;">From ERF GOW it's about a <b>12-minute walk</b> to the centre.</div></div>
+              <div style="display:flex;gap:11px;align-items:flex-start;"><div style="font-size:18px;">⏰</div><div style="font-size:13px;">Send "ready" the <b>morning of</b> your slot — not last-minute, in case the walk takes a while. <span class="qq">❓ Q1</span></div></div>
+            </div>
+            <div class="grow"></div>
+            <div class="btn btn-secondary">Back</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">4</span> "Where's the wifi box?"</h4>
+          <p>Makes the physical constraint literal — a stylised site map with the wifi point marked, walk time from the ERF, and guidance to signal early. When to send "ready" (hard cutoff vs soft) is open (Q1).</p>
+        </div>
+      </div>
+
+      <!-- 5. Queued (walked back offline) -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:08</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div><h1>Your delivery</h1><div class="sub">DHA · today</div></div></div>
+          <div class="app-body">
+            <div class="net-banner offline"><span class="ic">📵</span><div class="tx"><b>No signal — offline mode</b><span>1 action waiting to send.</span></div></div>
+            <div class="card center" style="padding:22px 18px;">
+              <div style="font-size:40px;">📡</div>
+              <h3 style="margin-top:8px;">"Ready to receive" is queued</h3>
+              <p class="meta" style="margin-top:6px;max-width:250px;margin-left:auto;margin-right:auto;">Saved on 09:08. It'll send automatically the moment you reach wifi — or tap below once you're at the box.</p>
+              <span class="sync-pill queued" style="margin-top:12px;">⏳ Waiting for wifi</span>
+            </div>
+            <div class="big-action ready">
+              <span class="ic">📶</span>
+              Send now — I'm at the wifi box
+            </div>
+            <div class="footer-note">You can keep going about your setup — nothing is lost.</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">5</span> Action queued (still offline)</h4>
+          <p>Kim tapped "ready" back at the ERF. Rather than fail, the action is saved and clearly marked as pending. It auto-sends on reconnection, or manually once at the box.</p>
+        </div>
+      </div>
+
+      <!-- 6. Synced at wifi -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:19</span><span class="icons">📶 wifi</span></div>
+          <div class="app-header"><div><h1>Your delivery</h1><div class="sub">DHA · today</div></div></div>
+          <div class="app-body">
+            <div class="net-banner online"><span class="ic">📶</span><div class="tx"><b>Connected at the wifi box</b><span>Synced just now.</span></div></div>
+            <div class="card center" style="padding:20px 18px;">
+              <div style="font-size:40px;">✅</div>
+              <h3 style="margin-top:8px;">AB knows you're ready</h3>
+              <span class="sync-pill synced" style="margin-top:10px;">✓ Sent at 09:19</span>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">LATEST STATUS</div>
+              <div class="status-line transit" style="color:var(--ab-flame);">Your containers are in transit to site</div>
+              <div style="font-size:12.5px;color:var(--ab-muted);margin-top:6px;">Refreshed 09:19 · Convoy 1 left Quaggafontein.</div>
+            </div>
+            <div class="banner warn"><span class="ic">🚶</span><span>Head back to ERF GOW now to meet the truck. Refresh here first if you like.</span></div>
+            <div class="grow"></div>
+            <div class="btn btn-secondary">Refresh status</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">6</span> Synced at the wifi box</h4>
+          <p>At the box, the queued signal sends and fresh status pulls down in one round-trip. Kim learns the trucks are moving and heads back to the ERF. This is the whole offline loop closed.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 3: DELIVERY DAY -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-day">
+    <div class="mk-stage-head">
+      <div class="num">3</div><h2>Delivery Day</h2>
+      <div class="desc">Truck arrives → driver signs off → done</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 7. Truck arriving / contact driver -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>09:47</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div><h1>Your delivery</h1><div class="sub">DHA · today</div></div></div>
+          <div class="app-body">
+            <div class="net-banner offline"><span class="ic">📵</span><div class="tx"><b>No signal — offline mode</b><span>Last updated 09:19 at the wifi box.</span></div></div>
+            <div class="card">
+              <div class="status-line transit" style="color:var(--ab-flame);">Expected around 09:30–11:00</div>
+              <div style="font-size:12.5px;color:var(--ab-muted);margin-top:6px;">As of your last sync, the convoy had left Quagga. Be at the ERF and keep an eye out for the truck.</div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;font-weight:700;color:var(--ab-muted);">YOUR DRIVER</div>
+              <div class="kv" style="border:none;padding:8px 0 0;"><div class="av" style="background:#33291f;">SD</div><div class="tx"><b>Sipho D. · Convoy 1</b><span>Call works if you have signal — try the ridge</span></div></div>
+              <div class="btn btn-secondary btn-sm" style="margin-top:8px;">📞 Call Sipho</div>
+            </div>
+            <div class="banner info"><span class="ic">✍️</span><span>When the truck arrives, the driver confirms the drop-off on their device. You don't need to sign anything.</span></div>
+            <div class="grow"></div>
+            <div class="btn btn-ghost" style="color:var(--st-rejected);">Report a problem</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">7</span> Waiting for the truck</h4>
+          <p>Offline but useful — shows the last-known status and the driver's number (a call may work from higher ground even when data doesn't). Sets the expectation that the <em>driver</em> signs off, not Kim (single source of truth per the flow doc).</p>
+        </div>
+      </div>
+
+      <!-- 8. Delivered -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>10:24</span><span class="icons">📶 wifi</span></div>
+          <div class="app-body center" style="justify-content:center;gap:16px;">
+            <div style="font-size:56px;">📦✅</div>
+            <div>
+              <div style="font-size:23px;font-weight:800;">Delivered!</div>
+              <p style="font-size:14px;color:var(--ab-muted);margin-top:8px;max-width:270px;margin-left:auto;margin-right:auto;">
+                Both containers were dropped at ERF GOW and signed off by the driver at 10:22.
+              </p>
+            </div>
+            <div class="card" style="width:100%;text-align:left;">
+              <div class="sum-row" style="border:none;padding:8px 0;"><span class="ok">✓</span><div class="tx"><div class="t">DHA-1 · 6 m</div><div class="s">Delivered 10:22</div></div></div>
+              <div class="sum-row" style="border:none;padding:8px 0;"><span class="ok">✓</span><div class="tx"><div class="t">DHA-2 · 12 m</div><div class="s">Delivered 10:22</div></div></div>
+            </div>
+            <span class="sync-pill synced">✓ Confirmed by driver</span>
+            <div class="grow"></div>
+            <div class="footer-note">Thanks Kim — that's your job done. Enjoy the burn. 🔥</div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">8</span> Delivered</h4>
+          <p>Once Kim next reaches wifi, the driver's confirmation shows up as a clean done-state. No action required — the collection person's role is complete.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- STAGE 4: PROBLEM -->
+  <!-- ============================================================ -->
+  <div class="mk-stage" id="stage-problem">
+    <div class="mk-stage-head">
+      <div class="num">4</div><h2>Something's Wrong</h2>
+      <div class="desc">Report a problem — queues offline like everything else</div>
+    </div>
+
+    <div class="mk-grid">
+
+      <!-- 9. Report a problem -->
+      <div class="mk-item">
+        <div class="phone"><div class="phone-screen"><div class="app">
+          <div class="app-statusbar"><span>10:31</span><span class="icons">📵 No signal</span></div>
+          <div class="app-header"><div class="back">←</div><div><h1>Report a problem</h1></div></div>
+          <div class="app-body">
+            <p style="font-size:14px;color:var(--ab-muted);">Tell AB what's wrong. It'll send the next time you're at the wifi box.</p>
+            <div class="stack-8">
+              <div class="opt-row on"><div class="radio"></div><div class="tx"><b>Container is damaged</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Dropped in the wrong spot</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>I can't get to my ERF</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Truck hasn't arrived</b></div></div>
+              <div class="opt-row"><div class="radio"></div><div class="tx"><b>Something else</b></div></div>
+            </div>
+            <div class="field"><label>Add detail <span class="opt">optional</span></label><div class="textarea" style="min-height:70px;">DHA-2 has a dented door — photos attached.</div></div>
+            <div class="upload-grid" style="grid-template-columns:repeat(4,1fr);"><div class="upload-cell img3"><span class="x">✕</span></div><div class="upload-cell add">+</div><div class="upload-cell add" style="opacity:.4;">+</div><div class="upload-cell add" style="opacity:.4;">+</div></div>
+            <div class="grow"></div>
+            <div class="btn btn-primary">Save &amp; send at wifi</div>
+            <div class="footer-note"><span class="sync-pill queued">⏳ Will queue offline</span></div>
+          </div>
+        </div></div></div>
+        <div class="mk-caption">
+          <h4><span class="step">9</span> Report a problem</h4>
+          <p>Same offline-queue pattern — a photo of a dented door is captured now and syncs at the box. Lands in AB's build-week issue queue (admin ops board, screen D). Escalation rules (absent 30 min → back to Quagga?) are open (Q2).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- OPEN QUESTIONS -->
+  <!-- ============================================================ -->
+  <div class="mk-questions" id="questions">
+    <h2>❓ Open questions pinned on these screens</h2>
+    <p>On-site questions for AB — these shape how forgiving the offline flow needs to be. Full lists in <a href="../../scopes/container-transport.md">the container transport scope</a>.</p>
+    <ol>
+      <li><span class="qn">Q1</span><span>"Ready to receive" timing — a hard cutoff (signal by X for a Y slot) or a soft morning-of expectation? Drives the copy and any overdue nudge.</span> <span class="where">— Wifi screen</span></li>
+      <li><span class="qn">Q2</span><span>What happens if the collection person isn't present when the truck arrives — a 30-min window, then the container returns to Quagga? Undefined.</span> <span class="where">— Waiting / problem</span></li>
+      <li><span class="qn">Q3</span><span>How reliable is the central wifi box in practice? If it's flaky, is SMS a better fallback than app-based signalling for the "ready" ping?</span> <span class="where">— Whole flow</span></li>
+      <li><span class="qn">Q4</span><span>Confirm the magic-link + PIN identity is acceptable to AB vs a full account — reconciles the two source docs (see note at top).</span> <span class="where">— Getting in</span></li>
+    </ol>
+  </div>
+
+  <div class="mk-footer">
+    <a href="../index.html">← All mockups</a>
+    <a href="../onsite/driver.html">Next: Driver manifest →</a>
+  </div>
+
+</div>
+</body>
+</html>

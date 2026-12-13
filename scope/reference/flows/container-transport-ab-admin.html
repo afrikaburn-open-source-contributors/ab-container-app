@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Container Transport Flow — AB Container Coordinator (Click-by-Click)</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-alt: #1e2230;
+    --border: #2a2e3a;
+    --border-light: #363b4a;
+    --text: #e1e4eb;
+    --text-muted: #8b90a0;
+    --text-dim: #5a5f70;
+    --accent: #4ecdc4;
+    --accent-dim: rgba(78,205,196,0.12);
+    --warning: #ffd93d;
+    --warning-dim: rgba(255,217,61,0.12);
+    --error: #ff6b6b;
+    --error-dim: rgba(255,107,107,0.12);
+    --success: #51cf66;
+    --success-dim: rgba(81,207,102,0.12);
+    --info: #a78bfa;
+    --info-dim: rgba(167,139,250,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .header {
+    padding: 32px 40px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  .header .subtitle { color: var(--text-muted); font-size: 14px; }
+  .header .meta {
+    margin-top: 12px;
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .header .meta span {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .header .meta .tag-scope { background: var(--accent-dim); color: var(--accent); }
+  .header .meta .tag-surface { background: var(--info-dim); color: var(--info); }
+  .header .meta .tag-role { background: var(--warning-dim); color: var(--warning); }
+
+  .main { padding: 32px 40px; max-width: 1100px; }
+
+  .flow-section { margin-bottom: 48px; }
+  .flow-section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .flow-section-header .section-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .flow-section-header h2 { font-size: 18px; font-weight: 600; }
+  .flow-section-header .section-desc {
+    color: var(--text-muted); font-size: 13px; margin-left: auto;
+  }
+
+  .screen {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .screen-header {
+    padding: 14px 20px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .screen-header h3 { font-size: 15px; font-weight: 600; }
+  .screen-header .screen-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500;
+  }
+  .tag-screen { background: var(--accent-dim); color: var(--accent); }
+  .tag-modal { background: var(--info-dim); color: var(--info); }
+  .tag-wizard { background: var(--warning-dim); color: var(--warning); }
+  .tag-system { background: var(--success-dim); color: var(--success); }
+  .tag-external { background: var(--error-dim); color: var(--error); }
+  .tag-ai { background: #ec489922; color: #f472b6; }
+  .screen-body { padding: 20px; }
+
+  .el-list { list-style: none; }
+  .el-list li {
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 10px; font-size: 14px;
+  }
+  .el-list li:last-child { border-bottom: none; }
+  .el-type {
+    font-size: 10px; padding: 2px 6px; border-radius: 3px;
+    font-weight: 600; text-transform: uppercase;
+    white-space: nowrap; margin-top: 2px; flex-shrink: 0;
+  }
+  .el-type.button { background: #2563eb22; color: #60a5fa; }
+  .el-type.input { background: #8b5cf622; color: #a78bfa; }
+  .el-type.text { background: #64748b22; color: #94a3b8; }
+  .el-type.link { background: #06b6d422; color: #22d3ee; }
+  .el-type.select { background: #10b98122; color: #34d399; }
+  .el-type.toggle { background: #ec489922; color: #f472b6; }
+  .el-type.status { background: #51cf6622; color: #51cf66; }
+  .el-type.card { background: #4ecdc422; color: #4ecdc4; }
+  .el-type.table { background: #f59e0b22; color: #fbbf24; }
+  .el-type.filter { background: #8b5cf622; color: #c4b5fd; }
+  .el-type.action { background: #ef444422; color: #f87171; }
+  .el-type.kanban { background: #06b6d422; color: #22d3ee; }
+  .el-type.ai { background: #ec489922; color: #f472b6; }
+  .el-type.print { background: #64748b22; color: #94a3b8; }
+  .el-type.drag { background: #f97316aa; color: #fb923c; }
+
+  .arrow {
+    text-align: center; padding: 8px 0;
+    color: var(--text-dim); font-size: 18px;
+  }
+  .arrow .label { font-size: 12px; color: var(--text-muted); display: block; margin-top: -2px; }
+
+  .decision {
+    background: var(--warning-dim);
+    border: 1px solid rgba(255,217,61,0.25);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;
+  }
+  .decision::before { content: "◆"; color: var(--warning); margin-right: 8px; font-size: 12px; }
+  .decision .q { font-weight: 600; color: var(--warning); display: inline; font-size: 14px; }
+  .decision .paths { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .decision .path {
+    flex: 1; min-width: 200px;
+    background: rgba(0,0,0,0.2); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+  }
+  .decision .path strong { color: var(--warning); display: block; margin-bottom: 4px; font-size: 12px; }
+
+  .design-flag {
+    background: var(--info-dim); border-left: 3px solid var(--info);
+    padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .design-flag::before { content: "◆ Designer decision: "; color: var(--info); font-weight: 600; }
+
+  .note {
+    background: var(--accent-dim); border-left: 3px solid var(--accent);
+    padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .note::before { content: "Note: "; color: var(--accent); font-weight: 600; }
+
+  .rule {
+    background: var(--success-dim); border-left: 3px solid var(--success);
+    padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .rule::before { content: "Business rule: "; color: var(--success); font-weight: 600; }
+
+  .field-table {
+    width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0;
+  }
+  .field-table th {
+    text-align: left; padding: 8px 12px;
+    background: var(--surface-alt); color: var(--text-muted);
+    font-weight: 600; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.5px; border-bottom: 1px solid var(--border);
+  }
+  .field-table td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  .field-table tr:last-child td { border-bottom: none; }
+
+  /* Phase banner */
+  .phase-banner {
+    background: linear-gradient(135deg, var(--surface-alt), var(--surface));
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .phase-banner .icon { font-size: 18px; }
+  .phase-banner strong { color: var(--accent); }
+
+  /* Timeline marker */
+  .timeline {
+    display: flex; gap: 4px; margin-bottom: 20px;
+  }
+  .timeline .phase {
+    flex: 1; padding: 8px 12px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; text-align: center;
+    border: 1px solid var(--border);
+    background: var(--surface-alt); color: var(--text-dim);
+  }
+  .timeline .phase.active {
+    border-color: var(--accent); background: var(--accent-dim); color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Container Transport — AB Container Coordinator Flow</h1>
+  <div class="subtitle">Click-by-click specification for the AfricaBurn admin container management journey</div>
+  <div class="meta">
+    <span class="tag-scope">V1 Scope</span>
+    <span class="tag-surface">AB Admin Dashboard — Desktop</span>
+    <span class="tag-role">Role: AB Container Coordinator</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="phase-banner">
+    <span class="icon">📅</span>
+    <div>The AB Container Coordinator's work spans <strong>four phases</strong>: pre-season configuration, booking window management, build week delivery operations, and post-event collection. This flow covers all four in sequence.</div>
+  </div>
+
+  <!-- ===== SECTION 1: PRE-SEASON CONFIGURATION ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">1</div>
+      <h2>Pre-Season Configuration</h2>
+      <span class="section-desc">Before bookings open</span>
+    </div>
+
+    <div class="timeline">
+      <div class="phase active">1. Pre-Season Config</div>
+      <div class="phase">2. Booking Window</div>
+      <div class="phase">3. Slot Assignment</div>
+      <div class="phase">4. Build Week Ops</div>
+      <div class="phase">5. Post-Event</div>
+    </div>
+
+    <div class="note">Before the booking window opens to theme camps, the coordinator configures the system: pricing, storage locations, delivery slots, convoy capacity, and photo requirements. This is the "set the stage" phase.</div>
+
+    <!-- Pricing -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 1A — Pricing Configuration</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Set transport and storage costs for the upcoming edition. These prices feed into the bundled total that camps see at checkout.</p>
+
+        <table class="field-table">
+          <thead>
+            <tr><th>Route</th><th>To-Event Cost</th><th>From-Event Cost</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Quagga Storage → Site</td><td>R ___</td><td>R ___</td></tr>
+            <tr><td>Danie's Yard → Site (via Quagga)</td><td>R ___</td><td>R ___</td></tr>
+            <tr><td>Frans' Yard → Site (via Quagga)</td><td>R ___</td><td>R ___</td></tr>
+            <tr><td>Cape Town → Site (via Quagga)</td><td>R ___</td><td>R ___</td></tr>
+          </tbody>
+        </table>
+
+        <table class="field-table" style="margin-top: 16px;">
+          <thead>
+            <tr><th>Storage Location</th><th>Annual Cost</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Quaggafontein Storage</td><td>FREE (good standing only)</td></tr>
+            <tr><td>Danie's Yard</td><td>R ___</td></tr>
+            <tr><td>Frans' Yard</td><td>R ___</td></tr>
+            <tr><td>Cape Town</td><td>R ___</td></tr>
+          </tbody>
+        </table>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type input">Input</span> Editable price fields per route and per storage location — currency input with validation</li>
+          <li><span class="el-type button">Button</span> "Save pricing" — saves and shows what camps will see as a bundled example</li>
+          <li><span class="el-type text">Text</span> "Last updated: [date] by [user]" — audit trail</li>
+        </ul>
+
+        <div class="rule">Pricing is per edition. Previous year's prices can be pre-filled as defaults, but must be explicitly confirmed before bookings open.</div>
+      </div>
+    </div>
+
+    <!-- Delivery slots -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 1B — Delivery Slots & Convoys</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Define the build week schedule: which days, which time windows, and how much capacity per slot. Convoys are assigned within slots.</p>
+
+        <p style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--accent);">Delivery slots:</p>
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Slot grid — rows = days (Mon–Fri of build week), columns = time windows. Each cell shows: start/end time, available convoys, total capacity in 6m units</li>
+          <li><span class="el-type button">Button</span> "Add slot" — creates a new time window on a given day</li>
+          <li><span class="el-type action">Action</span> Per-slot "Edit" — change time, capacity. "Delete" — remove slot (only if no requests assigned)</li>
+        </ul>
+
+        <p style="font-size: 13px; font-weight: 600; margin: 16px 0 8px; color: var(--accent);">Convoys:</p>
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Convoy list — name, capacity (in 6m units), assigned slot (or "unassigned")</li>
+          <li><span class="el-type button">Button</span> "Add convoy" — creates a new convoy with name and capacity</li>
+          <li><span class="el-type action">Action</span> Per-convoy "Edit" — change name, capacity, slot assignment</li>
+          <li><span class="el-type drag">Drag</span> Drag convoys into slot cells to assign them</li>
+        </ul>
+
+        <div class="rule">Convoy capacity is measured in 6m units. A 12m container = 2 units. The total capacity of a slot is the sum of its assigned convoys' capacities.</div>
+
+        <div class="design-flag">Calendar/grid view vs list view for the slot editor. Consider that build week is typically 5 days × 3–4 slots per day = 15–20 slots, with 2–3 convoys per slot.</div>
+      </div>
+    </div>
+
+    <!-- Container photo requirements -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 1C — Container Requirements</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Configure what's required from camps when they register containers or book transport this year.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type toggle">Toggle</span> Per-photo type: required / optional — for "each side", "code close-up", "inside"</li>
+          <li><span class="el-type toggle">Toggle</span> "Priority reason required" — whether camps must declare a priority reason when requesting a slot</li>
+          <li><span class="el-type input">Input</span> Booking deadline — date/time after which no new requests are accepted</li>
+          <li><span class="el-type input">Input</span> Unpaid booking hold period — how long an unpaid request holds a preference before being released (e.g. 48 hours)</li>
+          <li><span class="el-type input">Input</span> Slot assignment response window — how long camps have to accept/challenge an assigned slot (e.g. 48 hours before auto-confirm)</li>
+          <li><span class="el-type button">Button</span> "Save requirements"</li>
+        </ul>
+
+        <div class="rule">These settings apply to the current edition only. Each year starts with the previous year's settings as defaults.</div>
+      </div>
+    </div>
+
+    <!-- Open bookings -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 1D — Open Bookings</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type button">Button</span> "Open bookings for [Year]" — makes the booking wizard available to theme camps. Protected by a confirmation dialog: "Are you sure? Camps will be able to submit transport requests immediately."</li>
+          <li><span class="el-type text">Text</span> Pre-flight checklist shown before opening: ✓ Pricing set, ✓ Slots defined, ✓ At least one convoy assigned, ✓ Booking deadline set</li>
+          <li><span class="el-type status">Status</span> After opening: "Bookings open — deadline: [date]"</li>
+        </ul>
+
+        <div class="note">The coordinator can also close bookings early if needed, or extend the deadline.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: BOOKING WINDOW ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">2</div>
+      <h2>Booking Window — Incoming Requests</h2>
+      <span class="section-desc">While bookings are open</span>
+    </div>
+
+    <div class="timeline">
+      <div class="phase">1. Pre-Season Config</div>
+      <div class="phase active">2. Booking Window</div>
+      <div class="phase">3. Slot Assignment</div>
+      <div class="phase">4. Build Week Ops</div>
+      <div class="phase">5. Post-Event</div>
+    </div>
+
+    <div class="note">During the booking window, transport requests come in from camps. The coordinator monitors incoming requests, flags problems, and tracks payment status. They don't assign slots yet — that happens after the deadline.</div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 2A — Incoming Requests Dashboard</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Live view of all transport requests as they come in. This is the coordinator's main view during the booking window.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Request list — one row per container. Columns: camp name, container code, size (6m/12m), storage location, preferred slot, priority reason, payment status (Paid / Unpaid), photos (✓/✗ per required type), date submitted</li>
+          <li><span class="el-type filter">Filter</span> Filter by: payment status, preferred slot, storage location, size, camp name</li>
+          <li><span class="el-type filter">Filter</span> Sort by: date submitted, preferred slot, camp name, payment status</li>
+          <li><span class="el-type status">Status</span> Summary bar at top: "42 containers requested · 38 paid · 4 unpaid · Deadline: [date] ([X] days remaining)"</li>
+          <li><span class="el-type card">Card</span> Demand heatmap — visual showing how many containers requested each slot, so the coordinator can see oversubscribed vs undersubscribed slots at a glance</li>
+        </ul>
+
+        <div class="design-flag">The demand heatmap is key for the coordinator to understand where capacity problems will be before they run the assignment. Could be a simple colour-coded grid (green/amber/red per slot) or a bar chart.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 2B — Flag a Request</h3>
+        <span class="screen-tag tag-modal">Modal</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The coordinator can flag individual requests that have problems — missing photos, container not in good standing for Quagga, suspicious details, etc.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type action">Action</span> Per-row "Flag" button — opens a modal to add a note</li>
+          <li><span class="el-type select">Select</span> Flag reason: "Missing photos", "Good standing issue", "Payment overdue", "Details need verification", "Other"</li>
+          <li><span class="el-type input">Input</span> Free-text note</li>
+          <li><span class="el-type button">Button</span> "Flag & notify camp" — flags the request and sends a notification to the TC admin asking them to resolve the issue</li>
+          <li><span class="el-type button">Button</span> "Flag internally" — flags for the coordinator's own tracking, no notification to the camp</li>
+        </ul>
+
+        <div class="note">Flagged requests still participate in slot assignment — they're not blocked. But the coordinator can see the flags when reviewing assignments and decide whether to hold off on confirming a flagged container's slot.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 2C — Send Comms</h3>
+        <span class="screen-tag tag-modal">Modal</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Bulk or individual messaging to camps about their bookings.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type button">Button</span> "Message camp" (per request) — opens a compose view pre-addressed to the TC admin for that camp</li>
+          <li><span class="el-type button">Button</span> "Message all" — bulk message to all camps with active requests</li>
+          <li><span class="el-type filter">Filter</span> "Message filtered" — message only the camps matching the current filter (e.g. all unpaid, all requesting a specific slot)</li>
+          <li><span class="el-type input">Input</span> Message body — free text</li>
+          <li><span class="el-type button">Button</span> "Send" — sends via in-app notification and/or email</li>
+        </ul>
+
+        <div class="design-flag">In-app messaging vs email vs both? For V1, email may be sufficient. In-app messaging is a cross-cutting feature that would benefit other workflows too.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3: SLOT ASSIGNMENT ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">3</div>
+      <h2>Slot Assignment</h2>
+      <span class="section-desc">After the booking deadline</span>
+    </div>
+
+    <div class="timeline">
+      <div class="phase">1. Pre-Season Config</div>
+      <div class="phase">2. Booking Window</div>
+      <div class="phase active">3. Slot Assignment</div>
+      <div class="phase">4. Build Week Ops</div>
+      <div class="phase">5. Post-Event</div>
+    </div>
+
+    <div class="note">This is the critical phase. The booking deadline has passed, all requests are in, and the coordinator needs to assign every container to an actual convoy and time slot. The system provides an AI-assisted auto-assignment tool, and the coordinator reviews and tweaks the result.</div>
+
+    <!-- Step 1: Close bookings / review -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 3A — Pre-Assignment Review</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">After the deadline, the coordinator reviews the full picture before running the assignment.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type status">Status</span> "Booking window closed. [X] containers from [Y] camps awaiting slot assignment."</li>
+          <li><span class="el-type card">Card</span> Summary cards: total containers, total 6m-equivalent units, total capacity across all slots, demand-vs-capacity comparison per slot</li>
+          <li><span class="el-type table">Table</span> Flagged requests — any unresolved flags are surfaced here for final review</li>
+          <li><span class="el-type status">Status</span> Unpaid requests highlighted — coordinator decides whether to include them in the assignment or exclude until paid</li>
+          <li><span class="el-type button">Button</span> "Run auto-assignment" — triggers the AI assignment tool (Screen 3B)</li>
+        </ul>
+
+        <div class="decision">
+          <span class="q">Are there any unresolved issues?</span>
+          <div class="paths">
+            <div class="path">
+              <strong>ALL CLEAR</strong>
+              Proceed to auto-assignment.
+            </div>
+            <div class="path">
+              <strong>ISSUES EXIST</strong>
+              Coordinator resolves flags, chases unpaid requests, or excludes problem containers before running assignment. Can still proceed — flagged containers are assigned but marked.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: AI auto-assign -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 3B — AI Auto-Assignment</h3>
+        <span class="screen-tag tag-ai">AI Tool</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The system automatically assigns containers to convoy slots based on requests, priorities, capacity, and logistics constraints. The coordinator reviews the output and tweaks as needed.</p>
+
+        <p style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--accent);">Assignment inputs (what the AI considers):</p>
+        <ul class="el-list">
+          <li><span class="el-type ai">AI</span> Each camp's preferred slot</li>
+          <li><span class="el-type ai">AI</span> Priority reason and weight (e.g. "Perishable goods" may rank higher than "General setup")</li>
+          <li><span class="el-type ai">AI</span> Container size (6m vs 12m) and convoy capacity constraints</li>
+          <li><span class="el-type ai">AI</span> Multi-container camps — try to keep all containers on the same convoy/slot unless capacity requires splitting</li>
+          <li><span class="el-type ai">AI</span> Storage location (Quagga containers vs off-site — off-site need to be at Quagga by the assigned slot)</li>
+          <li><span class="el-type ai">AI</span> Flagged requests — may deprioritise or exclude</li>
+        </ul>
+
+        <ul class="el-list" style="margin-top: 16px;">
+          <li><span class="el-type button">Button</span> "Run assignment" — system processes and produces a proposed assignment</li>
+          <li><span class="el-type status">Status</span> Processing indicator while the assignment runs</li>
+        </ul>
+
+        <div class="design-flag">How configurable should the AI's priority weighting be? The coordinator could have sliders for "priority reason weight", "keep-camp-together weight", "preferred-slot weight", etc. Or the AI just uses sensible defaults. Start simple — sensible defaults with a V2 option for fine-tuning.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓ <span class="label">Assignment complete</span></div>
+
+    <!-- Step 3: Review assignment -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 3C — Review & Tweak Assignment</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The AI's proposed assignment is shown as an interactive board. The coordinator can review, drag containers between slots/convoys, and resolve any issues before confirming.</p>
+
+        <p style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--accent);">Assignment board:</p>
+        <ul class="el-list">
+          <li><span class="el-type kanban">Board</span> Slot/convoy grid — columns = convoys, rows = time slots. Each cell shows assigned container cards. Unassigned containers in a separate "unassigned" column.</li>
+          <li><span class="el-type card">Card</span> Container card on the board — shows: camp name, container code, size, requested slot (highlighted if different from assigned), priority reason, flag status. Colour-coded: green = got requested slot, amber = different slot, red = flagged/problem.</li>
+          <li><span class="el-type drag">Drag</span> Drag containers between cells to reassign manually</li>
+          <li><span class="el-type status">Status</span> Per-slot capacity bar — fills as containers are added, turns red if over capacity</li>
+          <li><span class="el-type filter">Filter</span> Highlight: "Show only camps that didn't get their preferred slot" — helps the coordinator focus on the camps that will need a heads-up</li>
+        </ul>
+
+        <p style="font-size: 13px; font-weight: 600; margin: 16px 0 8px; color: var(--accent);">Assignment summary:</p>
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> "[X] of [Y] containers got their preferred slot ([Z]%)"</li>
+          <li><span class="el-type text">Text</span> "[N] containers assigned to a different slot — these camps will be notified"</li>
+          <li><span class="el-type text">Text</span> "[M] containers unassigned (if any) — insufficient capacity or excluded"</li>
+          <li><span class="el-type text">Text</span> Per-slot: "[slot] — [used]/[capacity] units ([%] full)"</li>
+        </ul>
+
+        <ul class="el-list" style="margin-top: 14px;">
+          <li><span class="el-type button">Button</span> "Re-run assignment" — re-runs the AI with current manual tweaks as constraints</li>
+          <li><span class="el-type button">Button</span> "Confirm & notify camps" — locks the assignment and sends notifications to all camps (Section 3D)</li>
+          <li><span class="el-type link">Link</span> "Export assignment" — downloads as CSV/PDF for records</li>
+        </ul>
+
+        <div class="rule">The coordinator should be able to iterate — tweak a few assignments manually, re-run the AI to fill in the rest, tweak again. The AI should respect any manually pinned assignments.</div>
+      </div>
+    </div>
+
+    <div class="arrow">↓ <span class="label">"Confirm & notify camps"</span></div>
+
+    <!-- Step 4: Notify camps -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 3D — Confirm & Notify</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The system sends notifications to all camps with their assigned slots.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> Confirmation dialog: "You're about to notify [X] camps of their assigned delivery slots. [Y] camps got their preferred slot and will be auto-confirmed. [Z] camps got a different slot and will have [N] hours to respond."</li>
+          <li><span class="el-type button">Button</span> "Confirm & send" — locks the assignment and sends notifications</li>
+          <li><span class="el-type link">Link</span> "Go back" — returns to the assignment board</li>
+        </ul>
+
+        <div class="decision">
+          <span class="q">What notifications go out?</span>
+          <div class="paths">
+            <div class="path">
+              <strong>SAME AS REQUESTED</strong>
+              Camp gets: "Your delivery slot has been confirmed: [day] [time]." No action needed — auto-confirmed.
+            </div>
+            <div class="path">
+              <strong>DIFFERENT FROM REQUESTED</strong>
+              Camp gets: "AB has assigned you a different slot: [day] [time] (you requested [day] [time]). Accept or request a change within [N] hours." The coordinator can customise the message or add a reason.
+            </div>
+          </div>
+        </div>
+
+        <div class="rule">After the response window, any unanswered different-slot assignments are auto-confirmed. The coordinator can see which camps have responded and which are still pending on the dashboard.</div>
+      </div>
+    </div>
+
+    <!-- Handling change requests -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 3E — Handle Change Requests</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Camps that got a different slot may request a change. The coordinator reviews these one by one.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Pending change requests — camp name, container(s), currently assigned slot, requested slot, reason</li>
+          <li><span class="el-type action">Action</span> Per-request: "Approve" — moves the container to the requested slot (if capacity allows)</li>
+          <li><span class="el-type action">Action</span> Per-request: "Deny" — keeps the assigned slot, sends a notification with an optional reason</li>
+          <li><span class="el-type action">Action</span> Per-request: "Offer alternative" — proposes a different slot than either the assigned or requested one</li>
+          <li><span class="el-type status">Status</span> Capacity indicators update live as changes are approved</li>
+        </ul>
+
+        <div class="note">Change requests from the TC side (post-confirmation) also appear here — not just responses to the initial assignment. This is the single queue for all slot-related change requests.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: BUILD WEEK OPERATIONS ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">4</div>
+      <h2>Build Week — Delivery Operations</h2>
+      <span class="section-desc">During build week</span>
+    </div>
+
+    <div class="timeline">
+      <div class="phase">1. Pre-Season Config</div>
+      <div class="phase">2. Booking Window</div>
+      <div class="phase">3. Slot Assignment</div>
+      <div class="phase active">4. Build Week Ops</div>
+      <div class="phase">5. Post-Event</div>
+    </div>
+
+    <div class="note">Build week is when containers actually move. The coordinator manages the delivery manifest, tracks convoy progress in real time, and handles issues as they arise. Key constraint: no cellular signal on site — only wifi at the central point.</div>
+
+    <!-- Delivery dashboard / kanban -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 4A — Delivery Dashboard (Kanban)</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The coordinator's real-time operations view during build week. Based on the screenshot from last year's system — two convoy columns, time slots down the side, container cards showing live status.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type kanban">Board</span> Kanban board — columns = delivery statuses (Ready at Quagga → In Transit → Ready for Drop-off → Delivered ✓). Rows grouped by time slot. Cards move across columns as the driver updates status.</li>
+          <li><span class="el-type card">Card</span> Container card — camp name, container code, ERF + map position, collection person name + phone, priority tag, delivery status, flag if collection person hasn't signalled "ready to receive"</li>
+          <li><span class="el-type filter">Filter</span> Filter by: today's slots only, specific convoy, status, flagged issues</li>
+          <li><span class="el-type status">Status</span> Today's progress bar: "[X] of [Y] containers delivered today"</li>
+          <li><span class="el-type action">Action</span> Per-card "Contact camp" — quick link to call/message the collection person</li>
+          <li><span class="el-type action">Action</span> Per-card "Override status" — coordinator can manually update a container's status if the driver can't (e.g. driver's phone died)</li>
+        </ul>
+
+        <div class="design-flag">The kanban could also be viewed as a timeline/Gantt-like view showing convoys across time. The coordinator may switch between kanban (status-focused) and timeline (schedule-focused) views.</div>
+      </div>
+    </div>
+
+    <!-- Delivery manifest -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 4B — Delivery Manifest</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Printable and on-screen manifest for each convoy in each slot. This is what the driver carries as a backup and what the coordinator uses to brief drivers before a run.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type select">Select</span> Select convoy + slot to view manifest</li>
+          <li><span class="el-type table">Table</span> Manifest table — one row per container. Columns: #, camp name, container code, size, ERF, map position/code, collection person name, collection person phone, priority, "ready to receive" status, notes</li>
+          <li><span class="el-type status">Status</span> Per-container "Ready to receive" indicator — green if the collection person has signalled, grey if not yet</li>
+          <li><span class="el-type print">Print</span> "Print manifest" — generates a clean, printable PDF/page with all manifest details for the driver to carry</li>
+          <li><span class="el-type link">Link</span> "Download PDF" — saves the manifest as a file</li>
+        </ul>
+
+        <div class="rule">The driver needs both: a printable manifest (backup, works with no signal) and the app for live status updates. The manifest should include enough detail to complete the delivery without app access — ERF, map code, phone number.</div>
+      </div>
+    </div>
+
+    <!-- "Ready to receive" tracking -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 4C — "Ready to Receive" Tracker</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Morning-of view showing which collection persons have signalled that they're ready for their delivery.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Today's deliveries — camp name, container code, slot time, collection person, "ready" status (✓ signalled / ✗ not yet / ⚠ overdue)</li>
+          <li><span class="el-type status">Status</span> "Ready" count: "[X] of [Y] collection persons ready for the [time] slot"</li>
+          <li><span class="el-type action">Action</span> "Send reminder" — sends a push/notification to the collection person reminding them to signal ready</li>
+          <li><span class="el-type action">Action</span> "Call" — quick-dial the collection person's phone number</li>
+        </ul>
+
+        <div class="note">Collection persons signal "ready to receive" by walking to the central wifi point and using the app. This is a morning-of action. If they haven't signalled by 30 minutes before their slot, the coordinator should follow up.</div>
+
+        <div class="design-flag">"Ready to receive" timing — should the coordinator define a cutoff (e.g. "signal by 7am for an 8am slot"), or is it just a soft expectation? TBD with AB.</div>
+      </div>
+    </div>
+
+    <!-- Driver confirmation view -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 4D — Driver Delivery Confirmation</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">When a driver confirms delivery (via signature box or photo), the coordinator sees it update on the kanban and can review the confirmation evidence.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type status">Status</span> Card moves to "Delivered ✓" column on the kanban</li>
+          <li><span class="el-type text">Text</span> Delivery confirmation record: timestamp, driver name, confirmation type (signature or photo), the actual signature image or delivery photo</li>
+          <li><span class="el-type action">Action</span> "View confirmation" — opens the signature/photo in a larger view</li>
+          <li><span class="el-type action">Action</span> "Flag issue" — if the coordinator spots a problem with the confirmation (wrong location, damage, etc.)</li>
+        </ul>
+
+        <div class="rule">Driver confirms delivery via signature box OR photo — single source of truth, no dual sign-off from the collection person side. The coordinator can review the evidence after the fact.</div>
+      </div>
+    </div>
+
+    <!-- Issue handling -->
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 4E — Issue Handling</h3>
+        <span class="screen-tag tag-modal">Modal</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Drivers or the coordinator can flag issues during delivery. These need quick resolution.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Active issues — container code, issue type, reported by, time, status (Open / In Progress / Resolved)</li>
+          <li><span class="el-type text">Text</span> Issue types: "Collection person not present", "Access blocked", "Wrong ERF", "Container damage", "Other"</li>
+          <li><span class="el-type action">Action</span> Per-issue: "Contact camp" — call/message the collection person or TC admin</li>
+          <li><span class="el-type action">Action</span> Per-issue: "Reassign" — move the container to a later slot if delivery can't proceed now</li>
+          <li><span class="el-type action">Action</span> Per-issue: "Resolve" — mark as resolved with a note</li>
+        </ul>
+
+        <div class="design-flag">Should there be a time-based escalation? E.g. if a collection person doesn't show within 30 minutes, the issue auto-escalates and the container goes back to Quagga?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5: POST-EVENT COLLECTION ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">5</div>
+      <h2>Post-Event — Collection & Storage</h2>
+      <span class="section-desc">After the event</span>
+    </div>
+
+    <div class="timeline">
+      <div class="phase">1. Pre-Season Config</div>
+      <div class="phase">2. Booking Window</div>
+      <div class="phase">3. Slot Assignment</div>
+      <div class="phase">4. Build Week Ops</div>
+      <div class="phase active">5. Post-Event</div>
+    </div>
+
+    <div class="note">Post-event collection is simpler — the coordinator schedules pickup of all containers from site back to their post-event storage locations. Camps don't book collection slots; this is managed entirely by AB and the contractor.</div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 5A — Collection Scheduling</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">The coordinator schedules collection runs, grouping containers by destination.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> All delivered containers — camp name, container code, size, current location (on site), post-event destination, collection status</li>
+          <li><span class="el-type filter">Filter</span> Group by: destination (Quagga, Danie's, Frans', Cape Town) — helps plan efficient collection runs</li>
+          <li><span class="el-type action">Action</span> "Create collection run" — define a convoy, date/time, and assign containers. Similar to the delivery slot system but entirely coordinator-managed.</li>
+          <li><span class="el-type drag">Drag</span> Drag containers into collection runs</li>
+          <li><span class="el-type button">Button</span> "Generate collection manifest" — same format as delivery manifest but for the return journey</li>
+        </ul>
+
+        <div class="rule">Collection transport is pre-paid (bundled with the original booking). The coordinator doesn't need to handle payment at this stage — just logistics.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 5B — Collection Tracking</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Same kanban pattern as delivery, but for collection. Statuses: Scheduled for Collection → In Transit — Post-event → Returned to Storage ✓</p>
+
+        <ul class="el-list">
+          <li><span class="el-type kanban">Board</span> Collection kanban — columns = collection statuses. Cards move as the driver updates.</li>
+          <li><span class="el-type status">Status</span> Progress: "[X] of [Y] containers returned to storage"</li>
+          <li><span class="el-type action">Action</span> Per-card: driver confirms return via signature/photo (same as delivery)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 5C — Year Closeout</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Once all containers are returned, the coordinator closes out the year.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type status">Status</span> "All [X] containers returned to storage ✓" — or a list of any outstanding containers</li>
+          <li><span class="el-type button">Button</span> "Close [Year] container operations" — archives the year's bookings, resets statuses, updates container storage locations to their post-event destinations</li>
+          <li><span class="el-type text">Text</span> Year-over-year summary: total containers, total revenue, delivery success rate, issues logged</li>
+        </ul>
+
+        <div class="note">After closeout, containers' "current storage location" updates to their post-event destination. This becomes the starting point for next year.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6: CONTAINER REGISTRY ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">6</div>
+      <h2>Container Registry Management</h2>
+      <span class="section-desc">Year-round</span>
+    </div>
+
+    <div class="note">The container registry is a permanent database of all containers across all camps. The coordinator manages it year-round — updating good standing, storage locations, and reviewing containers registered by camps.</div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 6A — Container Registry</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Full container registry — all containers across all camps. Columns: container code, name, camp, size, storage location, good standing (✓/✗), years active, last used (year), photos status</li>
+          <li><span class="el-type filter">Filter</span> Filter by: camp, storage location, good standing, size, active/inactive</li>
+          <li><span class="el-type filter">Filter</span> Search by: container code, camp name</li>
+          <li><span class="el-type link">Link</span> Per-row "View" — opens the container's full detail view (photos, history, bookings across years)</li>
+          <li><span class="el-type action">Action</span> Per-row "Edit" — update any field including good standing, storage location</li>
+          <li><span class="el-type button">Button</span> "Add container" — manually add a container to the registry (in addition to TC self-registration)</li>
+          <li><span class="el-type link">Link</span> "Export registry" — CSV download of the full registry</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 6B — Good Standing Management</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Good standing unlocks free Quagga storage. The coordinator grants or revokes it.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Containers approaching good standing — 2 active years + cammo paint requirement. System can flag containers that have 2 years but haven't been verified for cammo paint.</li>
+          <li><span class="el-type toggle">Toggle</span> Per-container: good standing on/off</li>
+          <li><span class="el-type input">Input</span> Notes field — why standing was granted/revoked</li>
+        </ul>
+
+        <div class="rule">Good standing = 2 active years + container painted cammo. This is verified by the coordinator (photo review + records). Revoking good standing means the container loses Quagga eligibility — if currently stored at Quagga, the coordinator arranges a move.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 6C — Review Camp-Registered Containers</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">When a camp self-registers a new container, it appears here for the coordinator to review.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type table">Table</span> Recently registered containers — camp, code, size, storage location, date registered, photos</li>
+          <li><span class="el-type action">Action</span> "Verify" — marks the registration as reviewed. No approval gate, but the coordinator can flag issues.</li>
+          <li><span class="el-type action">Action</span> "Flag" — contact the camp if there's a problem (e.g. code doesn't match photos, claimed storage location seems wrong)</li>
+        </ul>
+
+        <div class="note">Container registration has no approval gate — camps can book immediately after registering. But the coordinator has a review queue to catch problems early.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 7: PAYMENT TRACKING ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">7</div>
+      <h2>Payment & Financial Tracking</h2>
+      <span class="section-desc">Cross-cutting</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 7A — Payment Dashboard</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type card">Card</span> Summary cards: total revenue collected, total outstanding, total containers paid, total containers unpaid</li>
+          <li><span class="el-type table">Table</span> Payment ledger — one row per transaction. Columns: camp, containers (codes), amount, date, Yoco reference, status (Paid / Refunded / Partial)</li>
+          <li><span class="el-type filter">Filter</span> Filter by: status, camp, date range</li>
+          <li><span class="el-type action">Action</span> Per-row "View details" — full transaction breakdown (transport to + from + storage per container)</li>
+          <li><span class="el-type action">Action</span> Per-row "Issue refund" — initiates a refund through Yoco (for cancellations or pricing adjustments)</li>
+        </ul>
+
+        <div class="rule">Cancellation/refund policy: TBD with AfricaBurn. The coordinator needs a clear process for: full cancellation refunds, partial cancellations (one container out of several), and pricing adjustments (e.g. storage location change affecting cost).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 8: YEAR-OVER-YEAR ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">8</div>
+      <h2>Year-over-Year Data</h2>
+      <span class="section-desc">Planning & insights</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Screen 8A — Historical Overview</h3>
+        <span class="screen-tag tag-screen">Screen</span>
+      </div>
+      <div class="screen-body">
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Helps the coordinator plan for next year by reviewing trends across editions.</p>
+
+        <ul class="el-list">
+          <li><span class="el-type card">Card</span> Year-over-year comparison cards: total containers, total revenue, total camps using containers, average containers per camp, most popular slots, delivery issues count</li>
+          <li><span class="el-type table">Table</span> Per-year breakdown — expandable to see details for each edition</li>
+          <li><span class="el-type text">Text</span> Growth indicators: "Container requests up 15% from last year — consider adding a convoy"</li>
+        </ul>
+
+        <div class="design-flag">How much historical reporting is needed for V1? A simple summary page may suffice, with deeper analytics as a V2 feature. The key V1 need is: "how many containers should I plan capacity for next year?"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 9: EDGE CASES ===== -->
+  <div class="flow-section">
+    <div class="flow-section-header">
+      <div class="section-num">9</div>
+      <h2>Edge Cases & Admin Scenarios</h2>
+      <span class="section-desc">Things that need handling</span>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Over-Capacity After Assignment</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> If total demand exceeds total capacity across all slots: the AI assignment flags this, the coordinator can add more convoys or slots, or communicate with camps about limited availability.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Late Booking Request</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> After the booking deadline, the system blocks new camp requests. But the coordinator can manually add a container to a slot if there's capacity — override via the assignment board.</li>
+          <li><span class="el-type action">Action</span> "Add late booking" — creates a booking on behalf of a camp, bypassing the deadline</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Weather / Emergency Delay</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> If a delivery day or slot is cancelled due to weather or emergency: coordinator can bulk-reassign containers to alternative slots.</li>
+          <li><span class="el-type action">Action</span> "Reschedule slot" — moves all containers in a slot to a different time, notifies all affected camps</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Camp Not Collected Post-Event</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> If a container isn't collected after the event (camp abandoned it, logistics failure): the coordinator flags it, contacts the camp, and arranges collection separately.</li>
+          <li><span class="el-type text">Text</span> If still uncollected after a defined period: TBD with AB — penalties, forced storage, etc.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="screen-header">
+        <h3>Edge Case: Data Migration</h3>
+        <span class="screen-tag tag-system">System</span>
+      </div>
+      <div class="screen-body">
+        <ul class="el-list">
+          <li><span class="el-type text">Text</span> Existing container registry data from previous years needs to be imported. The coordinator should be able to bulk-import via CSV or the system should have a one-time migration tool.</li>
+          <li><span class="el-type button">Button</span> "Import containers" — CSV upload with field mapping</li>
+        </ul>
+        <div class="note">Format of existing data TBD — needs investigation. This is a one-time setup task, not a recurring workflow.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

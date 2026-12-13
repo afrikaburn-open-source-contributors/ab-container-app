@@ -1,0 +1,151 @@
+/* ============================================================
+   AfricaBurn App Mockups — shared viewer chrome
+   Styles the pages AROUND the mockup frames (annotations, grids,
+   phone/browser bezels, question badges). Product UI lives in
+   tc-app.css (mobile) and admin-app.css (desktop).
+   ============================================================ */
+
+:root {
+  --mk-bg: #eceae4;
+  --mk-ink: #2a261f;
+  --mk-muted: #6f695e;
+  --mk-line: #d8d4ca;
+  --mk-card: #ffffff;
+  --mk-accent: #d95d27;
+  --mk-amber: #b45309;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--mk-bg);
+  color: var(--mk-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--mk-accent); }
+
+/* ---------- top bar ---------- */
+.mk-topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(236, 234, 228, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--mk-line);
+  padding: 14px 28px;
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+}
+.mk-topbar .back { font-size: 13px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.mk-topbar h1 { font-size: 17px; font-weight: 700; }
+.mk-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-tag {
+  font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  background: #fff; border: 1px solid var(--mk-line); color: var(--mk-muted);
+}
+.mk-tag.accent { background: rgba(217, 93, 39, 0.1); border-color: rgba(217, 93, 39, 0.35); color: var(--mk-accent); }
+
+/* ---------- layout ---------- */
+.mk-container { max-width: 1480px; margin: 0 auto; padding: 36px 28px 90px; }
+.mk-intro { max-width: 780px; color: var(--mk-muted); font-size: 14px; }
+.mk-intro strong { color: var(--mk-ink); }
+
+.mk-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 4px; }
+.mk-jump a {
+  font-size: 12px; font-weight: 600; text-decoration: none;
+  background: #fff; border: 1px solid var(--mk-line); border-radius: 20px;
+  padding: 5px 13px; color: var(--mk-ink);
+}
+.mk-jump a:hover { border-color: var(--mk-accent); color: var(--mk-accent); }
+
+/* ---------- stages ---------- */
+.mk-stage { margin-top: 60px; scroll-margin-top: 84px; }
+.mk-stage-head {
+  display: flex; align-items: baseline; gap: 13px;
+  border-bottom: 2px solid var(--mk-line); padding-bottom: 10px;
+}
+.mk-stage-head .num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; align-self: center;
+  background: var(--mk-accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+.mk-stage-head h2 { font-size: 20px; font-weight: 700; }
+.mk-stage-head .desc { font-size: 13px; color: var(--mk-muted); margin-left: auto; text-align: right; }
+
+/* ---------- mockup grid & captions ---------- */
+.mk-grid { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; margin-top: 26px; }
+.mk-item { width: 392px; max-width: 100%; }
+.mk-caption { margin-top: 13px; padding: 0 6px; }
+.mk-caption h4 { font-size: 14px; font-weight: 700; }
+.mk-caption h4 .step { color: var(--mk-accent); margin-right: 4px; }
+.mk-caption p { font-size: 12.5px; color: var(--mk-muted); margin-top: 3px; }
+
+/* ---------- phone frame ---------- */
+.phone {
+  border: 10px solid #17140f; border-radius: 48px; background: #17140f;
+  box-shadow: 0 24px 48px rgba(23, 20, 15, 0.18);
+  overflow: hidden;
+}
+.phone-screen { border-radius: 38px; overflow: hidden; background: #faf6ef; position: relative; }
+
+/* ---------- browser frame ---------- */
+.browser-wrap { overflow-x: auto; margin-top: 26px; padding-bottom: 8px; }
+.browser {
+  width: 1280px; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 24px 48px rgba(23, 20, 15, 0.16);
+  border: 1px solid #c9c5bb; background: #fff;
+}
+.browser-chrome {
+  display: flex; align-items: center; gap: 12px;
+  background: #e3e0d8; padding: 9px 14px; border-bottom: 1px solid #cfcbc1;
+}
+.browser-dots { display: flex; gap: 6px; }
+.browser-dots span { width: 11px; height: 11px; border-radius: 50%; }
+.browser-dots span:nth-child(1) { background: #f26d5f; }
+.browser-dots span:nth-child(2) { background: #f2bd4f; }
+.browser-dots span:nth-child(3) { background: #5fc466; }
+.browser-url {
+  flex: 1; max-width: 460px; background: #fff; font-size: 11.5px; color: #8a8477;
+  padding: 4px 14px; border-radius: 6px; white-space: nowrap; overflow: hidden;
+}
+.browser-caption { margin-top: 13px; max-width: 900px; }
+.browser-caption h4 { font-size: 15px; font-weight: 700; }
+.browser-caption h4 .step { color: var(--mk-accent); margin-right: 4px; }
+.browser-caption p { font-size: 13px; color: var(--mk-muted); margin-top: 3px; }
+
+/* ---------- annotations ---------- */
+.mk-note {
+  background: #fff; border: 1px solid var(--mk-line); border-left: 4px solid var(--mk-accent);
+  border-radius: 8px; padding: 13px 17px; font-size: 13px; color: #4a4438;
+  max-width: 860px; margin: 26px 0 0;
+}
+.mk-note strong { color: var(--mk-ink); }
+
+/* question badge — usable inside screens and in captions */
+.qq {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 700; line-height: 1.5;
+  color: #92400e; background: #fef3c7; border: 1px dashed #d97706;
+  border-radius: 6px; padding: 1px 7px; vertical-align: middle; white-space: nowrap;
+}
+
+/* ---------- open questions footer ---------- */
+.mk-questions {
+  margin-top: 72px; background: #fff; border: 1px solid var(--mk-line);
+  border-radius: 12px; padding: 26px 30px; max-width: 980px;
+}
+.mk-questions h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.mk-questions > p { font-size: 13px; color: var(--mk-muted); margin-bottom: 16px; }
+.mk-questions ol { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+.mk-questions li { display: flex; gap: 12px; font-size: 13.5px; align-items: baseline; }
+.mk-questions li .qn {
+  flex-shrink: 0; font-size: 10.5px; font-weight: 700; color: #92400e;
+  background: #fef3c7; border: 1px dashed #d97706; border-radius: 6px; padding: 1px 7px;
+}
+.mk-questions li .where { color: var(--mk-muted); font-size: 12px; }
+
+/* ---------- footer nav ---------- */
+.mk-footer {
+  margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--mk-line);
+  display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; font-weight: 600;
+}
+.mk-footer a { text-decoration: none; }
