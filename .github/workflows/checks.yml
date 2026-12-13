@@ -1,0 +1,49 @@
+name: checks
+
+# Runs on every pull request. Branch protection is off for now (GOVERNANCE.md), so a red
+# check warns rather than blocks: don't merge red.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: pull-request title
+    runs-on: ubuntu-latest
+    # Dependabot writes its own titles, with the chore(repo) prefix set in dependabot.yml.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      # Pinned to a commit, not a tag: a tag can be moved to point at other code.
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Test the title checker
+        run: scripts/check-commit-title.test.sh
+
+      # Pull requests are squash-merged: this title becomes the commit on main, so it is
+      # checked strictly (--pr-title), with none of the exemptions for git-generated messages.
+      - name: Check the pull-request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/check-commit-title.sh --pr-title "$PR_TITLE"
+
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Test the docs checker
+        run: scripts/check-docs.test.sh
+
+      - name: Check links, requirement IDs, the index and decision records
+        run: python3 scripts/check-docs.py

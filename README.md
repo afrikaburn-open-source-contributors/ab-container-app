@@ -1,29 +1,47 @@
 # AfrikaBurn Container App
 
-An app to run AfrikaBurn's theme camp container transport: camps register their shipping containers once,
-request transport each year, and AfrikaBurn assigns delivery slots, delivers during build week (with offline
-tools on site) and returns containers to storage after the event. It replaces the 2026 app built on Base44.
+An app to run AfrikaBurn's theme camp container transport. Camps register their
+shipping containers once and request transport each year. AfrikaBurn assigns
+delivery slots, delivers during build week (with offline tools on site, where there
+is no signal), and returns containers to storage after the event. It replaces the
+2026 app built on Base44.
 
-**Status: scoping.** There is no code here yet. This repository holds the build scope.
+**Status: requirements and decisions.** There is no code yet.
 
 ## Start here
 
-- [`scope/README.md`](scope/README.md): the build scope, how to read it, and the suggested build order.
-- [`scope/DECISIONS.md`](scope/DECISIONS.md): what's decided and what's still open. It overrides the rest of the
-  scope.
-- [`scope/10-developer-questions.md`](scope/10-developer-questions.md): questions for whoever builds it.
-- Wireframes: `scope/Container App — Flows.html` and `scope/Container App — Camp Lead Flows.html`. Download one
-  and open it in a browser.
+| If you want to… | Read |
+| --- | --- |
+| Understand what the app must do | [`docs/requirements/requirements.md`](docs/requirements/requirements.md) |
+| See what's decided and what's still open | [`docs/requirements/decisions-record.md`](docs/requirements/decisions-record.md) |
+| Read the original scope, flows and wireframes | [`docs/requirements/scope/`](docs/requirements/scope/README.md) (frozen) |
+| Write or review a specification | [`docs/specifications/`](docs/specifications/README.md) |
+| Answer the developer questions (stack, hosting, offline) | [`docs/engineering-decisions/`](docs/engineering-decisions/README.md) |
+| Contribute | [`CONTRIBUTING.md`](CONTRIBUTING.md), then [`docs/README.md`](docs/README.md) |
+| Work on it as an AI agent | [`AGENTS.md`](AGENTS.md) |
+
+The wireframes are HTML files in `docs/requirements/scope/`. Download one and open it in a
+browser.
+
+## How it is run
+
+Self-governing ([`GOVERNANCE.md`](GOVERNANCE.md)): the product owners decide what the
+app does, a maintainer interprets that into specifications and builds it. People:
+[`MAINTAINERS.md`](MAINTAINERS.md).
+
+**Never put real personal data in this repository.** The 2026 Base44 export in
+particular is held privately and never committed. Security and privacy problems are
+reported privately: [`SECURITY.md`](SECURITY.md).
 
 ## Related
 
-- [ab-gas-app](https://github.com/afrikaburn-open-source-contributors/ab-gas-app): the Gas App scope, which
-  reuses this app's offline and sign-off patterns.
-- [ab-contributors-app](https://github.com/afrikaburn-open-source-contributors/ab-contributors-app): the
-  AfrikaBurn Contributors App (Quagga Portal), whose login, camps and roles this app may share
-  (`DECISIONS.md` Q8).
+- [`ab-gas-app`](https://github.com/afrikaburn-open-source-contributors/ab-gas-app):
+  the Gas App, which reuses this app's offline and sign-off patterns.
+- [`ab-contributors-app`](https://github.com/afrikaburn-open-source-contributors/ab-contributors-app):
+  the AfrikaBurn Contributors App, a possible source of camps and sign-in (open
+  question Q8).
 
-## Personal data
+## Licence
 
-The 2026 Base44 export contains names, email addresses and phone numbers. It is **never** committed to this
-repository. See [`scope/migration/base44-export/README.md`](scope/migration/base44-export/README.md).
+None chosen yet (open question L1). The repository is public but not yet licensed
+for reuse.

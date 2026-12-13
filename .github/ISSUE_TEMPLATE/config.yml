@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Found a security or privacy problem?
+    url: https://github.com/afrikaburn-open-source-contributors/ab-container-app/security/advisories/new
+    about: Report it privately, never in a public issue. See SECURITY.md.
+  - name: A question, not a problem?
+    url: https://github.com/afrikaburn-open-source-contributors/ab-container-app/discussions
+    about: Ask first. "Is this meant to work like this?" is a good question.
