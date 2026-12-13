@@ -23,7 +23,7 @@ This is a volunteer project: expect an acknowledgement in days rather than hours
 
 There is no deployment yet. When there is, it will hold real people's data, and:
 
-- never create accounts, camps, orders or requests on it to test a theory;
+- never create accounts or any other records on it to test a theory;
 - never try to reach another person's data there, even to show that you can;
 - never run scanners, fuzzers or load tests against it;
 - if you stumble into someone else's data by accident, stop, don't save it, and report it.

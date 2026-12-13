@@ -1,8 +1,9 @@
 # Decision 008: Migrate from Base44; camps claim and confirm their containers
 Date: 2026-10-07
-Owner: Fin
+Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
+Decided by: not named in the pack, which records it as decided
 Status: accepted
-Source: pack D6 ([`DECISIONS.md`](../../sources/scope/DECISIONS.md)), [`07-migration.md`](../../sources/scope/07-migration.md)
+Source: pack D6 ([`DECISIONS.md`](../scope/DECISIONS.md)), [`07-migration.md`](../scope/07-migration.md)
 Related: GOAL-005, SCOPE-006, YEAR-001, PRIV-006, PRIV-009, open questions Q14 and Q16
 
 ## Context
@@ -23,7 +24,7 @@ Not recorded in the v1.0 scope pack.
 
 - The export was received on 2026-10-07. Its structure, the test records to exclude
   and the cleaning rules are in
-  [`migration/base44-schema.md`](../../sources/scope/migration/base44-schema.md).
+  [`migration/base44-schema.md`](../scope/migration/base44-schema.md).
 - **The raw export is never stored in this repository.** It contains names, emails
   and phone numbers, and is deleted once the migration is closed (PRIV-006).
 - The Base44 app keeps running until the photos and contents files are copied across:

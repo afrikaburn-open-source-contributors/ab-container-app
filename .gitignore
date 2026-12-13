@@ -1,6 +1,7 @@
 .DS_Store
-# Raw data exports never belong in this repository (see SECURITY.md).
-*.csv
-*.xlsx
+# Raw data exports never belong in this repository (see SECURITY.md). This catches
+# spreadsheets dropped at the root; fixtures in subfolders are allowed.
+/*.csv
+/*.xlsx
 .env
 .env.*

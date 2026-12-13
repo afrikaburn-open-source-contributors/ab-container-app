@@ -1,8 +1,9 @@
 # Decision 003: The Container App is a separate app, built fresh
 Date: 2026-10-07
-Owner: Fin
+Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
+Decided by: not named in the pack, which records it as decided
 Status: accepted
-Source: pack D1 ([`DECISIONS.md`](../../sources/scope/DECISIONS.md))
+Source: pack D1 ([`DECISIONS.md`](../scope/DECISIONS.md))
 Related: SCOPE-007, CON-002, open question Q8, [decision 008](decision-008-accepted-migrate-from-base44-and-camps-claim-their-containers.md)
 
 ## Context

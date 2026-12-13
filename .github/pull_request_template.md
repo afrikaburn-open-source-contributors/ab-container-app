@@ -2,7 +2,7 @@
 TITLE: Conventional Commits with a scope — see CONTRIBUTING.md.
     type(scope): imperative subject, lowercase, no full stop, <=72 chars
     e.g. docs(requirements): record the payment-mode decision
-Scopes: requirements · specs · eng · sources · repo (+ code workspaces once they exist)
+Scopes: requirements · specs · eng · repo (+ code workspaces once they exist)
 
 This file is a ROUTER only. Pick a typed template below (or via gh):
   gh pr create --body-file .github/PULL_REQUEST_TEMPLATE/<type>.md

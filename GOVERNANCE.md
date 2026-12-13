@@ -2,8 +2,8 @@
 
 How this project makes decisions, who holds what authority, and how that changes.
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) governs behaviour;
-[`CONTRIBUTING.md`](CONTRIBUTING.md) governs the day-to-day process of making a
-change; this file governs the process itself.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) governs the day-to-day process of making a change;
+this file governs the process itself.
 
 ## What this project is
 
@@ -15,95 +15,102 @@ It is not official AfrikaBurn tooling unless and until AfrikaBurn says so.
 
 ### Relationship to other repositories
 
-This repository was seeded on 2026-12-13 with the documentation structure and
-working practices of
+This repository was seeded on 2026-12-13 with the documentation structure and working
+practices of
 [`ab-contributors-app`](https://github.com/afrikaburn-open-source-contributors/ab-contributors-app)
-(the AfrikaBurn Contributors App). Nothing there binds this repository, and the
-two are expected to drift apart.
+(the AfrikaBurn Contributors App). Nothing there binds this repository, and the two are
+expected to drift apart.
 
-Decision records in other repositories describe how *those* projects see this
-one. They are context, not authority. When this app integrates with another
-system, the integration is decided and recorded here, from this app's side.
+Decision records in other repositories describe how *those* projects see this one. They
+are context, not authority. When this app integrates with another system, the
+integration is decided and recorded here, from this app's side.
 
-## Three kinds of decision
+## Who decides what
 
-| Decision | What it covers | Where it is recorded | Who decides |
+| Decision | What it covers | Who decides | Where it is recorded |
 | --- | --- | --- | --- |
-| **Product (WHAT / WHY)** | What the app must do, for whom, and why | [`docs/requirements/`](docs/requirements/README.md): `requirements.md` and decision records | **The product owners** |
-| **Specification** | How one piece of the app will work, before it is built | [`docs/specifications/`](docs/specifications/README.md) | Drafted by a maintainer from the requirements; approved by a product owner |
-| **Engineering (HOW)** | Stack, hosting, subsystem design, delivery tactics | [`docs/engineering-decisions/`](docs/engineering-decisions/README.md) | The maintainers |
+| **Product** | What the app must do, for whom, and why | **The product owners** | [`docs/requirements/`](docs/requirements/README.md): decision records and `requirements.md`, written by the engineers |
+| **Specification** | Exactly what to build to satisfy the requirements | **The engineers**; product owners give feedback on anything a user would notice | [`docs/specifications/`](docs/specifications/README.md) |
+| **Engineering** | Stack, hosting, subsystem design, delivery tactics | **The maintainers** | [`docs/engineering-decisions/`](docs/engineering-decisions/README.md) |
+| **Process** | How the repository and its records are kept | **The maintainers** | This file, [`CONTRIBUTING.md`](CONTRIBUTING.md), and decision records for the requirements corpus |
 
-**Nothing in this repository may assert a product position that contradicts an
-accepted requirement or decision record.** No new behaviour ships without an
-approved specification.
+**Nothing in this repository may assert a product position that contradicts the
+requirements or an accepted decision record.** No new behaviour ships without an approved
+specification.
+
+### The product owners don't work in the repository
+
+The product owners decide; the engineers do the work in the repository. Decisions reach
+the engineers in meetings, messages, or reviews of proposed decision records, and an
+engineer writes each one down as a decision record that says **who decided** and **how the
+decision reached us** (and adds meeting minutes when it came from a meeting). That record
+is the evidence a pull request cites; nobody needs the product owners to act on GitHub.
 
 ### Interpreting requirements
 
-Requirements are written by people, and some will be ambiguous. The maintainer
-building the app interprets them. An interpretation is written down, never left
-implicit:
+Requirements are written at user-story level, and will be silent or ambiguous about many
+details. The engineers interpret them, and every interpretation is written down in the
+specification under **Interpretation**, citing the requirement it reads. An interpretation
+that changes what a user experiences is taken to the product owners for feedback before
+the code that depends on it is merged, and their answer is recorded.
 
-- in the specification, under **Interpretation**, citing the requirement it reads;
-- and, if it changes what the app does for a user, as a `needs-decision` issue
-  for the product owners, before the code that depends on it is merged.
+### Proposed decisions and open questions
 
-### Open questions and who answers them
-
-Many questions can only be answered by someone outside the project: a supplier,
-an AfrikaBurn department, a site lead. They are listed with their owners in
-[`docs/requirements/decisions-record.md`](docs/requirements/decisions-record.md).
-The person named answers the question; **the product owners record the decision**.
+Proposed decision records, and the open questions in
+[`docs/requirements/decisions-record.md`](docs/requirements/decisions-record.md), are taken
+to the product owners for feedback. Some questions can only be answered by someone outside
+the project (a supplier, an AfrikaBurn department); where the scope pack names who, the
+table says so. The product owners make the decision; an engineer records it.
 
 ## The neutrality rule
 
-This app serves every camp the same way. Camp names may appear as realistic
-fixtures and demo cast, but **no feature, default or product decision may exist
-for the sole benefit of one camp.** A camp that is a convenient test case is fine;
-a camp getting a feature because someone on the project runs it is not, and is
-flagged in review.
+This app serves every camp the same way. Camp names may appear in examples, but **no
+feature, default or product decision may exist for the sole benefit of one camp.** A camp
+that is a convenient test case is fine; a camp getting a feature because someone on the
+project runs it is not, and is flagged in review.
 
 ## Roles
 
-- **Contributors**: anyone opening an issue or a pull request. No approval needed.
-- **Maintainers**: listed in [`MAINTAINERS.md`](MAINTAINERS.md). Review and merge
-  pull requests, triage issues, write specifications, and hold the infrastructure
-  accounts. Added or removed by consensus among existing maintainers. Ownership is
-  flat: any maintainer may review any path.
 - **Product owners**: listed in [`MAINTAINERS.md`](MAINTAINERS.md). Decide product
-  questions, accept or reject decision records, and approve specifications.
-- **Stakeholders**: the people and organisations the app serves or depends on.
-  They answer open questions and review what affects them. They do not need
-  repository access.
+  questions and give feedback on proposed decisions and on interpretations. They don't
+  need repository access.
+- **Maintainers**: listed in [`MAINTAINERS.md`](MAINTAINERS.md). Review and merge pull
+  requests, triage issues, decide engineering and process questions, and hold the
+  infrastructure accounts. Added or removed by consensus among existing maintainers.
+  Ownership is flat: any maintainer may review any path.
+- **Engineers**: maintainers and contributors who write specifications and code, and who
+  record the product owners' decisions.
+- **Contributors**: anyone opening an issue or a pull request. No approval needed.
+- **Stakeholders**: the people and organisations the app serves or depends on. They answer
+  open questions and review what affects them, outside the repository.
 
 ## Branch protection
 
-**Off, by maintainer decision on 2026-12-13**, while there is a single maintainer:
-a required approving review would mean no pull request could ever merge.
+**Off, by maintainer decision on 2026-12-13.** It is too early: there is one maintainer
+and no code. Every change still goes through a pull request
+([`CONTRIBUTING.md`](CONTRIBUTING.md) §Review), and CI still runs on every pull request; it
+just doesn't block a merge.
 
-Every change still goes through a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)
-§Review). When a second maintainer joins, turn on, for `main`:
-
-- require a pull request, with at least one approving review;
-- dismiss stale approvals, and require approval of the most recent push;
-- apply the rules to administrators;
-- block force-pushes and deletion;
-- once CI exists, require its aggregate status check.
+When it is turned on, the intended rules for `main` are: require a pull request; require
+the CI checks to pass; block force-pushes and deletion; and, once there is a second
+maintainer, require an approving review (with stale approvals dismissed) and apply the
+rules to administrators.
 
 ## Infrastructure and secret custody
 
 Nothing is deployed yet, so there is nothing to hold. When something is (hosting,
-database, email provider, domains, API keys), **at least two maintainers must be
-able to recover each item**, and who holds what is recorded in
-[`MAINTAINERS.md`](MAINTAINERS.md), never in code comments or chat.
+database, email provider, domains, API keys), **at least two maintainers must be able to
+recover each item**, and who holds what is recorded in [`MAINTAINERS.md`](MAINTAINERS.md),
+never in code comments or chat.
 
 ## Licensing
 
-No licence has been chosen. It is a product decision (open question L1 in
-[`docs/requirements/decisions-record.md`](docs/requirements/decisions-record.md)).
-Until one is chosen, the repository is public but not licensed for reuse.
+No licence has been chosen yet (open question L1 in
+[`docs/requirements/decisions-record.md`](docs/requirements/decisions-record.md)). Until one
+is, the repository is public but not licensed for reuse.
 
 ## Changing this document
 
-`GOVERNANCE.md` changes by pull request like everything else. Material changes
-(roles, branch protection, licensing) are called out in the pull request
-description and need a product owner's approval as well as a maintainer's.
+`GOVERNANCE.md` changes by pull request like everything else. Material changes (roles,
+branch protection, licensing) are called out in the pull request description, and a change
+to the product owners' authority is discussed with them first.

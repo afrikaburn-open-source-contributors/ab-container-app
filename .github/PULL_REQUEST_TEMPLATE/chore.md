@@ -1,7 +1,7 @@
 <!--
 TITLE: Conventional Commits with a scope — see CONTRIBUTING.md.
     type(scope): imperative subject, lowercase, no full stop, <=72 chars
-Scopes: requirements · specs · eng · sources · repo (+ code workspaces once they exist)
+Scopes: requirements · specs · eng · repo (+ code workspaces once they exist)
 Template: chore — dependencies, CI, tooling, refactors with no behaviour change.
 Prove: this is not a behaviour change in disguise.
 Requirements: Exempt only.

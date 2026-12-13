@@ -5,7 +5,7 @@
 | **Category**           | Security                                                               |
 | **Doc status**         | Draft                                                                  |
 | **Normative language** | RFC 2119 / RFC 8174 applies                                            |
-| **Requirement IDs**    | Partial — `PRIV-*`, `ACCESS-*`, `AUDIT-*`                               |
+| **Requirement IDs**    | Partial — `PRIV-*`, `ACCESS-*`, `AUDIT-*`                              |
 | **Owner / Updated**    | Repo maintainers, 2026-12-13                                           |
 
 _Not legal advice. Have someone with a POPIA mandate review this before real data is
@@ -17,13 +17,17 @@ hold, why, who sees it and for how long, and what to do when something goes wron
 
 ## What the app will hold
 
+"Not stated" in the last column means the requirements don't say yet; it is a question for
+the product owners, not a gap to fill with a guess.
+
 | Data | About whom | Why | Who sees it | Kept for |
 | --- | --- | --- | --- | --- |
-| Name, email | Camp leads and alternate contacts | Accounts, notifications | Their camp's leads; coordinators | While the account exists |
-| Phone number | Camp leads, alternates, collection persons, drivers | Reaching someone during delivery | The person; their camp's leads; coordinators; for one delivery, its driver and collection person (PRIV-003) | While the account exists |
-| Name, email of a collection person | Collection persons | Their account (decision 005) | Their camp's leads; coordinators; the driver for that delivery | While the account exists |
-| Proof-of-delivery photos and signatures | Collection persons, anyone in frame | Proof of delivery (RULE-004) | Coordinators; the camp | **Proposed:** 2 editions (PRIV-008) |
-| Container photos and contents lists | Nobody directly, but photos may show people | Identifying containers; contents (Q12) | The camp; coordinators; drivers on the run | While the container is registered |
+| Name, email | Camp leads and alternate contacts | Accounts, notifications | Their camp's leads; coordinators | Not stated |
+| Phone number | Camp leads, alternates, collection persons, drivers | Reaching someone during delivery | The person; their camp's leads; coordinators; for one delivery, its driver and collection person (PRIV-003) | Not stated |
+| Name, email of a collection person | Collection persons | Their account (decision 005) | Their camp's leads; coordinators; the driver for that delivery (name only, with the phone) | Not stated |
+| Proof-of-delivery photos, signatures and the signer's name (optional) | Collection persons, anyone in frame | Proof of delivery (RULE-004; `02-data-model.md` §ProofOfDelivery) | Coordinators; the camp | **Proposed:** 2 editions (PRIV-008) |
+| GPS position at drop-off, where the phone provides it | The driver, indirectly | Proof of delivery (`02-data-model.md` §ProofOfDelivery) | Coordinators | Not stated |
+| Container photos and contents lists | Nobody directly, but photos may show people | Identifying containers; contents (Q12) | The camp; coordinators; drivers on the run | Not stated |
 | Invitations | Contacts imported from Base44 | Re-registration (decision 008) | Coordinators | Deleted at edition close if unclaimed (PRIV-007) |
 | Raw Base44 export | 2026 contacts | Migration only | Fin and the developer, privately | Deleted when the migration closes (PRIV-006) |
 
@@ -39,7 +43,7 @@ record the outcome as a decision record.
 
 ## Third parties
 
-- **The container transport contractor** (drivers) sees, for its own runs only, the ERF, container details and the phone numbers of the camp leads and collection person for each delivery (ACCESS-004, PRIV-003).
+- **The container transport contractor** (drivers) sees, for its own runs only, the ERF, container details, and the collection person's name and phone for each delivery (ACCESS-004, PRIV-003; `06-on-site.md` §6.3).
 - **Base44** still holds the 2026 data and files until its app is switched off after the migration (decision 008). Switching it off, and confirming the data is deleted, is part of closing the migration.
 - The hosting and email providers `ENG-001` chooses will process data on the operator's behalf. Where personal data is hosted is developer question 3 in the pack.
 
@@ -86,6 +90,9 @@ The repository is public, so treat it as published.
 3. Notify per s22.
 4. Fix with a regression test, and record what happened.
 
-### A device with queued offline data is lost
+### A device with offline data is lost
 
 A driver's or collection person's phone holds the delivery details and phone numbers for its runs, plus any queued photos and signatures. Revoke that device's session as soon as the loss is known, so it cannot sync. The data on the phone is only as safe as the phone's lock. Queued actions that never synced are lost: re-enter them from the printed manifest as coordinator overrides. How long data stays on a device, and whether it is encrypted there, is part of `ENG-001`.
+
+The data on the lost phone is personal information that may now be in someone else's hands:
+**assess it under s22** (above), the same as any other compromise.

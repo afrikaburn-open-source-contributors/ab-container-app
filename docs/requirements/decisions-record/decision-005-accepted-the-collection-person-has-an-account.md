@@ -1,8 +1,9 @@
 # Decision 005: The collection person has an account
 Date: 2026-10-07
-Owner: Fin
+Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
+Decided by: not named in the pack, which records it as decided
 Status: accepted
-Source: pack D3, knock-on effects K3 and K4 ([`DECISIONS.md`](../../sources/scope/DECISIONS.md))
+Source: pack D3, knock-on effects K3 and K4 ([`DECISIONS.md`](../scope/DECISIONS.md))
 Related: ROLE-002, ACCESS-003, OFFLINE-007
 
 ## Context

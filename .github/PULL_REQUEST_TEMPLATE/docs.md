@@ -1,11 +1,11 @@
 <!--
 TITLE: Conventional Commits with a scope — see CONTRIBUTING.md.
     type(scope): imperative subject, lowercase, no full stop, <=72 chars
-Scopes: requirements · specs · eng · sources · repo (+ code workspaces once they exist)
+Scopes: requirements · specs · eng · repo (+ code workspaces once they exist)
 Template: docs — requirements, decisions, specifications, process. No runtime behaviour.
 Requirements: Modifies (requirements / decisions) OR Implements (a specification citing IDs) OR Exempt (process / hygiene).
   Fill EXACTLY ONE and delete the other two. Never mix Implements and Modifies.
-Product intent changed → a product owner approves before merge (GOVERNANCE.md).
+Product intent changed → cite the decision record that records the product owners' decision (GOVERNANCE.md).
 -->
 
 <!-- ===== HUMAN START: Summary ===== -->
@@ -26,22 +26,23 @@ Product intent changed → a product owner approves before merge (GOVERNANCE.md)
 **Exempt:**
 
 ### Corpus
-requirements | decision-record | specifications | engineering-decisions | sources | process
+requirements | decision-record | specifications | engineering-decisions | process
 
 <!-- Required when Requirements = Modifies. -->
 ### Change record
 **Entry:** (date and title in requirements-change-record.md / N/A — decision only / N/A — not Modifies)
 
-<!-- Required when product intent changes. -->
-### Product owner approval
-**Needed:** yes | no
-**Approved by:**
+<!-- Required when product intent changes: the decision record (and minutes) recording the product owners' decision. -->
+### Product-owner decision
+**Changes product intent:** yes | no
+**Recorded in:**
 
 ### Reader impact
 none | contributors | maintainers | product owners | stakeholders
 
 ### Testing
-**Docs review:** [ ] accuracy, sources cited, links work
+**Docs checks:** [ ] `python3 scripts/check-docs.py` passes
+**Docs review:** [ ] accuracy; every claim cites its source
 
 ### Notes for the Reviewer
 None.

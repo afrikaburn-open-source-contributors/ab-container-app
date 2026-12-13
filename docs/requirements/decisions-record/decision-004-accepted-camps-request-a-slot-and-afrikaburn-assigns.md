@@ -1,9 +1,10 @@
 # Decision 004: Camps request a slot; AfrikaBurn assigns slots after the deadline
 Date: 2026-10-07 (from the May 2026 flow documents; confirmed 2026-10-07)
-Owner: Fin
+Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
+Decided by: not named in the pack, which records it as decided
 Status: accepted
-Source: pack D2 ([`DECISIONS.md`](../../sources/scope/DECISIONS.md))
-Related: YEAR-004, YEAR-005, [`05-coordinator.md`](../../sources/scope/05-coordinator.md) §5.4
+Source: pack D2 ([`DECISIONS.md`](../scope/DECISIONS.md))
+Related: YEAR-004, YEAR-005, [`05-coordinator.md`](../scope/05-coordinator.md) §5.4
 
 ## Context
 

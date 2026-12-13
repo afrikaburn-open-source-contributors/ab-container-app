@@ -1,8 +1,9 @@
 # Decision 006: Delivery is confirmed on the driver's device
 Date: 2026-10-07
-Owner: Fin
+Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
+Decided by: not named in the pack, which records it as decided
 Status: accepted
-Source: pack D4, knock-on effects K1 and K2 ([`DECISIONS.md`](../../sources/scope/DECISIONS.md))
+Source: pack D4, knock-on effects K1 and K2 ([`DECISIONS.md`](../scope/DECISIONS.md))
 Related: RULE-004, OFFLINE-011, CON-001
 
 ## Context

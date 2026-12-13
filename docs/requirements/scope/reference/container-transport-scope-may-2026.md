@@ -48,7 +48,7 @@ Each year, a camp books transport for their container(s). This is the transactio
 | Post-event Location | Where the container goes after the event | Quagga Storage |
 | Delivery Slot | Booked time window during build week | Wednesday 09:30–11:00 |
 | Assigned Convoy | Which transport convoy this container is on | Transport Convoy 1 |
-| Mandated Collection Person | Name + phone of the person who must be on site to receive | Kim van Zyl, +27 82 000 0000 |
+| Mandated Collection Person | Name + phone of the person who must be on site to receive | Kim van Zyl, +27 00 000 0000 |
 | Photos (pre-delivery) | Condition photos before transport | Image uploads |
 
 #### Delivery Status (lifecycle)

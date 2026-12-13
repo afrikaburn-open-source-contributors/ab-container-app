@@ -1,7 +1,7 @@
 <!--
 TITLE: Conventional Commits with a scope — see CONTRIBUTING.md.
     type(scope): imperative subject, lowercase, no full stop, <=72 chars
-Scopes: requirements · specs · eng · sources · repo (+ code workspaces once they exist)
+Scopes: requirements · specs · eng · repo (+ code workspaces once they exist)
 Template: feature — new user-visible behaviour.
 Prove: it implements an APPROVED specification, and who is affected.
 Requirements: Implements only.
@@ -19,7 +19,7 @@ Requirements: Implements only.
 <!-- What Changed: the capability a user gains, not the files touched. ≤3 sentences AND ≤500 characters. -->
 ### What Changed
 
-<!-- Requirements: PREFIX-NNN IDs this change delivers (docs/requirements/requirements.md). Implements only. -->
+<!-- Requirements: the requirement IDs, pack sections or decision records this change delivers. Implements only. -->
 ### Requirements
 **Implements:**
 

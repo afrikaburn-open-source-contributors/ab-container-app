@@ -14,10 +14,10 @@ libraries, subsystem design, delivery tactics.
 | Concern | Where it lives |
 | --- | --- |
 | **What** we build and **why** | [`../requirements/`](../requirements/README.md): requirements and decision records |
-| **How one piece will work** | [`../specifications/`](../specifications/README.md) |
+| **Exactly what to build** | [`../specifications/`](../specifications/README.md) |
 | **How we build it** | **Here** |
 
-Don't record product decisions here. When an engineering choice is constrained by a
+Don't record product decisions here: those are the product owners', recorded in `../requirements/`. When an engineering choice is constrained by a
 requirement or a product decision, link to it.
 
 ## Numbering
@@ -30,7 +30,7 @@ keeps these apart from the product decision records, which have their own number
 
 **`ENG-001` is reserved for the stack and hosting choice.** Its input is the pack's
 developer questions,
-[`../sources/scope/10-developer-questions.md`](../sources/scope/10-developer-questions.md):
+[`../requirements/scope/10-developer-questions.md`](../requirements/scope/10-developer-questions.md):
 stack, hosting, data location, installable web app or native, the offline queue,
 email, photos, and the one-week offline spike. Answer them in `ENG-001` (or split
 the larger ones, such as the offline approach, into their own records).

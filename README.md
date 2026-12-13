@@ -14,13 +14,13 @@ is no signal), and returns containers to storage after the event. It replaces th
 | --- | --- |
 | Understand what the app must do | [`docs/requirements/requirements.md`](docs/requirements/requirements.md) |
 | See what's decided and what's still open | [`docs/requirements/decisions-record.md`](docs/requirements/decisions-record.md) |
-| Read the original scope, flows and wireframes | [`docs/sources/scope/`](docs/sources/scope/README.md) (frozen) |
+| Read the original scope, flows and wireframes | [`docs/requirements/scope/`](docs/requirements/scope/README.md) (frozen) |
 | Write or review a specification | [`docs/specifications/`](docs/specifications/README.md) |
 | Answer the developer questions (stack, hosting, offline) | [`docs/engineering-decisions/`](docs/engineering-decisions/README.md) |
 | Contribute | [`CONTRIBUTING.md`](CONTRIBUTING.md), then [`docs/README.md`](docs/README.md) |
 | Work on it as an AI agent | [`AGENTS.md`](AGENTS.md) |
 
-The wireframes are HTML files in `docs/sources/scope/`. Download one and open it in a
+The wireframes are HTML files in `docs/requirements/scope/`. Download one and open it in a
 browser.
 
 ## How it is run

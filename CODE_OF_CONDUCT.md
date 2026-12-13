@@ -69,8 +69,8 @@ approval helps no one; neither does an unqualified "this is wrong."
   a style rule can be enforced by a linter instead of a comment, prefer
   that.
 - **Switch to sync when a thread gets long.** If a review thread runs past
-  a few back-and-forths, move to a real-time conversation (a call, or the
-  project's chat — see `AGENTS.md`) rather than litigating it in public
+  a few back-and-forths, move to a real-time conversation (a call, or a
+  chat) rather than litigating it in public
   comments. Summarize the outcome back on the PR afterward so the written
   record stays complete.
 
@@ -124,7 +124,8 @@ incident by:
   on this repository (the same private-reporting path `SECURITY.md`
   describes), or
 - Contacting one of the maintainers listed in [`MAINTAINERS.md`](MAINTAINERS.md)
-  directly.
+  directly, or, if the complaint concerns a maintainer, one of the product owners
+  listed there.
 
 All complaints will be reviewed and investigated promptly and fairly. All
 community leaders are obligated to respect the privacy and security of the
