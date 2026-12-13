@@ -1,0 +1,66 @@
+# Engineering decisions (HOW)
+
+| Field                  | Value                                                      |
+| ---------------------- | ---------------------------------------------------------- |
+| **Category**           | Planning                                                   |
+| **Doc status**         | Active                                                     |
+| **Normative language** | Descriptive only                                           |
+| **Requirement IDs**    | N/A — index; each record cites what it is constrained by   |
+| **Owner / Updated**    | Repo maintainers, 2026-12-13                               |
+
+This folder records **engineering** decisions: how the app is built. Stack, hosting,
+libraries, subsystem design, delivery tactics.
+
+| Concern | Where it lives |
+| --- | --- |
+| **What** we build and **why** | [`../requirements/`](../requirements/README.md): requirements and decision records |
+| **How one piece will work** | [`../specifications/`](../specifications/README.md) |
+| **How we build it** | **Here** |
+
+Don't record product decisions here. When an engineering choice is constrained by a
+requirement or a product decision, link to it.
+
+## Numbering
+
+`ENG-NNN`, in files named `eng-NNN-<status>-<short-title>.md`. The `ENG-` prefix
+keeps these apart from the product decision records, which have their own numbers:
+`ENG-001` and "Decision 001" are never the same decision.
+
+## The first one
+
+**`ENG-001` is reserved for the stack and hosting choice.** Its input is the pack's
+developer questions,
+[`../sources/scope/10-developer-questions.md`](../sources/scope/10-developer-questions.md):
+stack, hosting, data location, installable web app or native, the offline queue,
+email, photos, and the one-week offline spike. Answer them in `ENG-001` (or split
+the larger ones, such as the offline approach, into their own records).
+
+When `ENG-001` is accepted, the same pull request (or the next) adds:
+
+- `docs/build-spec.md`: the hard engineering constraints for the chosen stack;
+- the gate command in [`AGENTS.md`](../../AGENTS.md) §Commands, and the CI that runs it.
+
+## Template
+
+```markdown
+# ENG-NNN: <Title>
+Date: YYYY-MM-DD
+Owner: <name>
+Status: proposed | accepted | rejected | superseded
+Related: <requirement IDs, decision records, specifications>
+
+## Context
+## Decision
+## Alternatives considered
+## Consequences
+- Positive:
+- Negative:
+- Risks:
+## Follow-up
+```
+
+## Index
+
+| ID | Title | Status |
+| --- | --- | --- |
+| ENG-001 | Stack and hosting | _not yet written_ |
