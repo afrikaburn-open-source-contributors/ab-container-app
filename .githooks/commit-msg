@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Checks your commit title as you write it. Turn on once per clone:
+#   git config core.hooksPath .githooks
+# Bypass deliberately with `git commit --no-verify`; CI still checks the pull request.
+exec "$(git rev-parse --show-toplevel)/scripts/check-commit-title.sh" --file "$1"

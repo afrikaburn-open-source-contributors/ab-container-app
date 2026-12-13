@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # The only dependencies so far are the GitHub Actions the workflows use.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    # Wait two days before proposing a newly published version, so a compromised
+    # release has time to be noticed and pulled. Security updates ignore this.
+    cooldown:
+      default-days: 2
+    commit-message:
+      prefix: "chore(repo)"

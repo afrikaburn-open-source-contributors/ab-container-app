@@ -1,0 +1,6 @@
+.DS_Store
+# Raw data exports never belong in this repository (see SECURITY.md).
+*.csv
+*.xlsx
+.env
+.env.*

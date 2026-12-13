@@ -1,0 +1,45 @@
+name: Requirements gap or decision
+description: A requirement is missing, unclear or contradictory, or an open question needs deciding
+labels: ["type: docs", "needs-triage", "needs-decision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a gap, an ambiguity or a contradiction in `docs/requirements/`, a
+        specification that disagrees with the requirements, or an open question
+        that is blocking work. The product owners decide; the decision is then
+        recorded as a decision record (see GOVERNANCE.md).
+
+  - type: input
+    id: ids
+    attributes:
+      label: Requirement ID(s) or open question
+      description: PREFIX-NNN IDs from requirements.md, or an open-question ID from decisions-record.md.
+      placeholder: "MONEY-003, Q1"
+    validations:
+      required: false
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing, unclear or contradictory?
+      description: Quote what the docs say, with the file and section.
+    validations:
+      required: true
+
+  - type: textarea
+    id: options
+    attributes:
+      label: Options, and what each would mean
+      description: What could be decided, and what each answer changes in the app.
+    validations:
+      required: false
+
+  - type: input
+    id: who
+    attributes:
+      label: Who can answer it?
+      description: A role, not a person's name if they are outside the project.
+      placeholder: "Product owners · Fuel Management · Gas24"
+    validations:
+      required: false
