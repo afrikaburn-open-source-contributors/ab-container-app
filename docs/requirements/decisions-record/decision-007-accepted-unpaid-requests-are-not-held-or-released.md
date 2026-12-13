@@ -1,8 +1,9 @@
 # Decision 007: Unpaid requests are not held or released
 Date: 2026-10-07
-Owner: Fin
+Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
+Decided by: not named in the pack, which records it as decided
 Status: accepted
-Source: pack D5 ([`DECISIONS.md`](../../sources/scope/DECISIONS.md))
+Source: pack D5 ([`DECISIONS.md`](../scope/DECISIONS.md))
 Related: CON-004, RULE-002, open question Q1
 
 ## Context

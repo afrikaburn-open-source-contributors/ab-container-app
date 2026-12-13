@@ -12,7 +12,7 @@ change a record: [`AGENTS.md`](AGENTS.md).
 | # | Decision | Status | Date | Pack ID |
 | --- | --- | --- | --- | --- |
 | [001](decisions-record/decision-001-accepted-decision-record-format.md) | Record decisions as decision records | accepted | 2026-12-13 | — |
-| [002](decisions-record/decision-002-accepted-freeze-the-scope-pack-as-a-source.md) | Freeze the v1.0 scope pack as a source | accepted | 2026-12-13 | — |
+| [002](decisions-record/decision-002-accepted-freeze-the-scope-pack.md) | Freeze the v1.0 scope pack | accepted | 2026-12-13 | — |
 | [003](decisions-record/decision-003-accepted-a-separate-app-built-fresh.md) | The Container App is a separate app, built fresh | accepted | 2026-10-07 | D1 |
 | [004](decisions-record/decision-004-accepted-camps-request-a-slot-and-afrikaburn-assigns.md) | Camps request a slot; AfrikaBurn assigns after the deadline | accepted | 2026-10-07 | D2 |
 | [005](decisions-record/decision-005-accepted-the-collection-person-has-an-account.md) | The collection person has an account | accepted | 2026-10-07 | D3 |
@@ -22,17 +22,17 @@ change a record: [`AGENTS.md`](AGENTS.md).
 
 ## Open questions
 
-Not yet decided. When one is answered, it becomes a decision record and moves to the
-table above ([`AGENTS.md`](AGENTS.md) §Workflow). The full wording is in the pack's
-[`DECISIONS.md`](../sources/scope/DECISIONS.md).
+Not yet decided. An engineer takes each one to the product owners; when one is answered, it
+becomes a decision record and moves to the table above ([`AGENTS.md`](AGENTS.md) §Workflow). The full wording is in the pack's
+[`DECISIONS.md`](scope/DECISIONS.md).
 
 The pack addressed these to the project lead. Under [`GOVERNANCE.md`](../../GOVERNANCE.md)
 the product owners decide them; some need an answer from AfrikaBurn first.
 
 | ID | Question | Blocks |
 | --- | --- | --- |
-| Q1 | **Money.** Take payment through a gateway (foreign cards), or only track payment status while AfrikaBurn collects? Can an unpaid container be delivered? | SCOPE-012, CON-004, MONEY-004, decision 007 |
-| Q2 | **Post-event.** Who meets the driver at pickup? How are collection runs scheduled? What happens to containers nobody collects? | YEAR-008 |
+| Q1 | **Money.** Take payment through a gateway (foreign cards), or only track payment status while AfrikaBurn collects? Can an unpaid container be delivered? | SCOPE-012, CON-004, RULE-002, YEAR-004, MONEY-004, decision 007 |
+| Q2 | **Post-event.** Who meets the driver at pickup? How are collection runs scheduled? What happens to containers nobody collects? | SCOPE-005, YEAR-008 |
 | Q3 | **Cancellations and refunds.** Full and partial cancellation; price changes when post-event storage changes | RULE-001 |
 | Q4 | **Gap years.** Is storage still charged? Is good standing affected? | YEAR-002 |
 | Q5 | **Good standing removed after a request** that chose Quagga for post-event storage | YEAR-009, YEAR-010 |
@@ -45,8 +45,8 @@ the product owners decide them; some need an answer from AfrikaBurn first.
 | Q12 | **Contents list:** still required in 2027? What for? Flag vague lists? | YEAR-004 |
 | Q13 | **2027 prices and fees:** admin fee, AfrikaBurn surcharge, card fee; can prices be fixed before requests open? | RULE-001, RULE-003 |
 | Q14 | **2026 outstanding balances** (R 50 288 across 9 invoices for 7 projects): carry over, hand to AfrikaBurn finance, or write off? Where are PFP-1, DD-1 and DIS-1? | YEAR-001, decision 008 |
-| Q15 | **Storage locations for 2027:** spelling of Dani's Yard; do Frans Wiese and ADC Yard still take containers; is there Cape Town storage, and at what price? | YEAR-009 |
-| Q16 | **Good standing at migration:** granted on import for the 23 containers returned to Quagga, or must they qualify? | YEAR-001, decision 008 |
+| Q15 | **Storage locations for 2027:** spelling of Dani's Yard; do Frans Wiese and ADC Yard still take containers; where is ADC Yard; is there Cape Town storage, and at what price? | YEAR-009, YEAR-010 |
+| Q16 | **Good standing at migration:** granted on import for the 23 containers returned to Quagga, or must they qualify? | YEAR-001, YEAR-009, decision 008 |
 | Q17 | **Terms and declarations:** wording for 2027, and who owns it | YEAR-004 |
-| S1 | **Off-site → Quagga staging leg:** who moves containers, how far ahead, yard access, whether the camp is involved, signal at the yards. Drafted as **Proposed** in the pack | YEAR-006 |
-| L1 | **Licence** for this repository. None chosen yet | — |
+| S1 | **Off-site → Quagga staging leg:** who moves containers, how far ahead, yard access, whether the camp is involved, signal at the yards. Drafted as **Proposed** in the pack | YEAR-006, YEAR-009 |
+| L1 | **Licence** for this repository (not a product question, but the product owners are asked). None chosen yet | — |
