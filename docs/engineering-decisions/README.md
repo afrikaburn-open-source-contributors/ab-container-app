@@ -40,6 +40,13 @@ When `ENG-001` is accepted, the same pull request (or the next) adds:
 - `docs/build-spec.md`: the hard engineering constraints for the chosen stack;
 - the gate command in [`AGENTS.md`](../../AGENTS.md) §Commands, and the CI that runs it.
 
+## Records
+
+| ENG | Decision | Status | Date |
+| --- | --- | --- | --- |
+| 001 | Stack and hosting (reserved, not yet written) | — | — |
+| [002](eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md) | Sign-in and camp data come from the Contributors App | accepted | 2026-12-13 |
+
 ## Template
 
 ```markdown

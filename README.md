@@ -38,8 +38,8 @@ reported privately: [`SECURITY.md`](SECURITY.md).
 - [`ab-gas-app`](https://github.com/afrikaburn-open-source-contributors/ab-gas-app):
   the Gas App, which reuses this app's offline and sign-off patterns.
 - [`ab-contributors-app`](https://github.com/afrikaburn-open-source-contributors/ab-contributors-app):
-  the AfrikaBurn Contributors App, a possible source of camps and sign-in (open
-  question Q8).
+  the AfrikaBurn Contributors App, the source of sign-in and camp data
+  ([ENG-002](docs/engineering-decisions/eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md)).
 
 ## Licence
 

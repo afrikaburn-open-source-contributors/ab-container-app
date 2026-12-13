@@ -38,7 +38,7 @@ the product owners decide them; some need an answer from AfrikaBurn first.
 | Q5 | **Good standing removed after a request** that chose Quagga for post-event storage | YEAR-009, YEAR-010 |
 | Q6 | **Rescheduling a whole slot** (weather, emergency): rules beyond "move and notify"? | YEAR-007 |
 | Q7 | **Splitting one request across slots:** needed in V1? | YEAR-004, YEAR-005 |
-| Q8 | **Inputs for a separate app.** Where do camps and their leads, the approved status and the ERF come from? Shared login with another app, an API or export, or coordinator entry. Covers artworks and mutant vehicles too | SCOPE-007, SCOPE-010, CON-002, CON-003, decision 003 |
+| Q8 | **Inputs for a separate app.** Where do camps and their leads, the approved status and the ERF come from? Shared login with another app, an API or export, or coordinator entry. Covers artworks and mutant vehicles too. **Engineering answer:** [ENG-002](../engineering-decisions/eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md): the Contributors App's login and camp data. Still open for the product owners: what happens if that link isn't ready in time, whether it covers artworks and mutant vehicles, and when ERFs are known | SCOPE-007, SCOPE-010, CON-002, CON-003, decision 003 |
 | Q9 | **Collection person absent at drop-off.** How long does the driver wait? Back to Quagga, or dropped anyway? | YEAR-007 |
 | Q10 | **Key 2027 dates:** event and build week, re-registration emails, requests open, request deadline | YEAR-001 to YEAR-005 |
 | Q11 | **AfrikaBurn staff access:** coordinator only, or also read-only or finance? | ROLE-005, ACCESS-005 |
