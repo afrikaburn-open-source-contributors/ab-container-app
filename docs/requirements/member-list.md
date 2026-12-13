@@ -29,4 +29,4 @@ decisions.
 | Theme camps, mutant vehicles and artworks with containers | Register containers and request transport |
 | AfrikaBurn placement | Source of ERFs and registration status (Q8) |
 | AfrikaBurn finance | 2026 outstanding balances (Q14) |
-| Ryan, maintainer of the AfrikaBurn Contributors App | A possible source of camps and sign-in (Q8) |
+| Ryan, maintainer of the AfrikaBurn Contributors App | The source of sign-in and camp data ([ENG-002](../engineering-decisions/eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md)) |
