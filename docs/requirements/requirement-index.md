@@ -1,0 +1,222 @@
+# Requirement index
+
+Parent: [Requirements](requirements.md)
+
+Every requirement ID in [`requirements.md`](requirements.md), one row each. Rows are never deleted: a removed requirement is struck through, marked `Removed`, and points to the [change record](requirements-change-record.md).
+
+- **First tracked:** 2026-12-13, when the requirements were derived from the frozen v1.0 scope pack.
+- **Status** is ❌ (not built) for every row until code exists.
+- **Last changed** stays `—` until a requirement is edited; the edit is logged here and in the change record.
+
+**Total requirements tracked: 99**
+
+---
+
+## 1. Purpose and goals ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| GOAL-001 | Camps register a container **once** and reuse the record every year. | — |
+| GOAL-002 | Camps request transport for all their containers in one pass, see one bundled price, and know their confirmed slot well before build week. | — |
+| GOAL-003 | The coordinator can set up the season, see demand early, assign slots in hours rather than days, and run build week from one board. | — |
+| GOAL-004 | Deliveries work with **no signal** on site, and nothing gets lost. | — |
+| GOAL-005 | Returning camps don't start from zero: last year's data is migrated and camps claim it. | — |
+
+---
+
+## 2. Scope ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| SCOPE-001 | A container registry, kept from year to year. | — |
+| SCOPE-002 | Camps requesting transport each year. | — |
+| SCOPE-003 | AfrikaBurn assigning delivery slots. | — |
+| SCOPE-004 | Build-week deliveries, with offline tools on site. | — |
+| SCOPE-005 | Post-event collection. | — |
+| SCOPE-006 | Migrating the 2026 Base44 data and getting camps to re-register ([decision 008](decisions-record/decision-008-accepted-migrate-from-base44-and-camps-claim-their-containers.md)). | — |
+| SCOPE-007 | Camp registration with AfrikaBurn. The app only needs to know whether a camp is approved (⚠ Q8). | — |
+| SCOPE-008 | Placement and maps. The ERF is an input from AfrikaBurn's placement process, not something this app edits. | — |
+| SCOPE-009 | Water, ice and gas logistics. | — |
+| SCOPE-010 | Registration of artworks and mutant vehicles. They do use containers, so "camp" means **any registered project**; only their registration is out of scope (⚠ Q8). | — |
+| SCOPE-011 | Ticketing. | — |
+| SCOPE-012 | Taking money, unless ⚠ Q1 decides otherwise. The app always records what is owed and whether it has been paid. | — |
+
+---
+
+## 3. Users and roles ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| ROLE-001 | **Camp lead**: the camp's main contact, on phone or desktop, online. Registers containers, confirms them each year, requests transport, responds to slot offers, requests changes, follows progress. **Alternate contacts have the same rights.** | — |
+| ROLE-002 | **Collection person**: named on each request, often the lead. **Has an account** ([decision 005](decisions-record/decision-005-accepted-the-collection-person-has-an-account.md)). On a phone, offline on site. Saves delivery details before going to site, sends "ready to receive" from the central wifi box, reports problems. | — |
+| ROLE-003 | **Coordinator**: AfrikaBurn staff running containers, on desktop, online. Registry, pricing, slots, convoys, assignment, staging, build week, post-event, migration, payments. | — |
+| ROLE-004 | **Driver**: a contractor driving the container trucks, on a phone (offline most of the time) plus a printed manifest. Works through runs, updates container status, captures proof of delivery, flags issues. | — |
+| ROLE-005 | **Proposed:** a read-only AfrikaBurn staff role that can see everything and change nothing (⚠ Q11). | — |
+
+---
+
+## 4. The year ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| YEAR-001 | **Migration (once, before the first season):** the coordinator imports the Base44 data and sends re-registration emails; camp leads claim and confirm their containers; the coordinator chases unclaimed ones. | — |
+| YEAR-002 | **Registry (all year):** camp leads register new containers and edit details and photos; the coordinator checks new containers and grants or removes good standing. | — |
+| YEAR-003 | **Setup:** the coordinator sets prices, slots, convoys, rules and the deadline, then opens requests. Camp leads confirm which containers come this year. Drivers get accounts. | — |
+| YEAR-004 | **Request window:** camp leads go through the request wizard (containers, details, preferred slot, drop-off and collection person, price, payment). The coordinator watches requests and demand, flags problems, records payments, then closes requests. | — |
+| YEAR-005 | **Assignment:** just after the deadline the coordinator runs auto-assign, adjusts the board, and confirms and notifies. A camp whose slot differs from its request accepts it or asks for a change ([decision 004](decisions-record/decision-004-accepted-camps-request-a-slot-and-afrikaburn-assigns.md)). | — |
+| YEAR-006 | **Staging:** containers stored off-site are moved to Quagga before build week. Camps see "On its way to Quagga". | — |
+| YEAR-007 | **Build week:** the coordinator runs a build-week board, manifests, a ready tracker, issues and overrides. The collection person sends "ready"; the driver delivers and captures proof. | — |
+| YEAR-008 | **Post-event:** the coordinator plans collection runs, tracks returns and closes the year. Camps see "Back in storage". | — |
+| YEAR-009 | Two journeys: a container **stored at Quagga** (only containers in good standing) goes Quagga → site → post-event storage; a container **stored off-site** goes origin → Quagga (staging) → site → post-event storage. | — |
+| YEAR-010 | The camp chooses the post-event storage location when it requests transport. It may differ from where the container started. | — |
+
+---
+
+## 5. Hard constraints ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| CON-001 | **No signal on site.** Only the central wifi box and the event gate have wifi. Every on-site action works offline and queues until the device is back online. | — |
+| CON-002 | **Registration comes first.** A camp must be registered and approved with AfrikaBurn before it can request transport (⚠ Q8). | — |
+| CON-003 | **The ERF can arrive late.** It may arrive before or after the request, and must exist before delivery. | — |
+| CON-004 | **Money:** the app always records the bundled price and the payment status. Whether it also takes payment is ⚠ Q1. | — |
+| CON-005 | **POPI:** collect as little personal data as possible; phone numbers are visible only to those who need them; keep an audit trail. | — |
+| CON-006 | **Volunteer-run:** keep running costs low and operations simple. | — |
+
+---
+
+## 6. Rules learned from 2026 ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| RULE-001 | One **bundled price per request**, covering to the event, from the event, and storage. (2026 billed each leg separately; return legs went unpaid.) | — |
+| RULE-002 | Every request has a **reference** and a clear **payment record**. | — |
+| RULE-003 | Prices are **confirmed before requests open**, then **snapshotted** on each request. | — |
+| RULE-004 | **Delivery needs a photo or a signature image** ([decision 006](decisions-record/decision-006-accepted-delivery-is-confirmed-on-the-driver-s-device.md)). A typed name is not proof. | — |
+| RULE-005 | **Phone numbers from any country** are accepted. | — |
+| RULE-006 | **Container code rules** apply at registration, plus a review step on import. Codes are stored in upper case and are unique across all camps. | — |
+| RULE-007 | "Camp" covers **any project type**: theme camp, mutant vehicle, artwork or other. | — |
+| RULE-008 | **"Ready to receive" is a soft signal.** Nothing is ever blocked on it. | — |
+
+---
+
+## 7. Offline ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| OFFLINE-001 | Offline support is required for the **collection person and driver** surfaces only. The camp lead and coordinator surfaces stay online. | — |
+| OFFLINE-002 | **Preload:** each offline surface downloads everything it needs while online, then works fully offline, showing what was saved and when. | — |
+| OFFLINE-003 | **Queue every action** on the device with a unique ID and the device time. Queued actions survive closing the app and restarting the phone. | — |
+| OFFLINE-004 | **Send automatically** when a connection appears, with a **Send now** button as well. | — |
+| OFFLINE-005 | **The server applies each action once**, however many times it arrives. | — |
+| OFFLINE-006 | **Be honest in the UI:** an offline/online banner with "Last updated [time]", a count of queued actions, and "Sent ✓ [time]" once confirmed. | — |
+| OFFLINE-007 | Someone signed in before going to site **stays signed in for the whole build week** without signal. **Proposed:** sessions of at least 14 days on these surfaces. | — |
+| OFFLINE-008 | Photos and signatures are compressed on the device and stored until sent. **Proposed:** each photo under 1 MB after compression. | — |
+| OFFLINE-009 | Conflicts follow the ordering and conflict rules in [`03-status-rules.md`](../sources/scope/03-status-rules.md) track C. | — |
+| OFFLINE-010 | The offline surfaces are **installable**. Web app or native is an engineering decision (ENG-001). | — |
+| OFFLINE-011 | Statuses that depend on a sync are shown **"as of [time]"**: the coordinator board and camp timelines move only when a driver passes the gate, and a "ready" state is shown as of the driver's last sync ([decision 006](decisions-record/decision-006-accepted-delivery-is-confirmed-on-the-driver-s-device.md), K1, K2). | — |
+
+---
+
+## 8. Access control ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| ACCESS-001 | **Every request is checked on the server.** | — |
+| ACCESS-002 | Camp data is visible to members of that camp and to coordinators. | — |
+| ACCESS-003 | A collection person sees only the requests where they are the collection person. **Proposed:** a delivery-only view (K3). | — |
+| ACCESS-004 | A driver sees only their assigned runs in the current edition. | — |
+| ACCESS-005 | Read-only staff can read only (⚠ Q11). | — |
+| ACCESS-006 | Claim and invite links are single-use, tied to one email, and expire. | — |
+| ACCESS-007 | Sign-in and claim endpoints are rate-limited. | — |
+| ACCESS-008 | Access rules are tested first, including negative cases (user A cannot see camp B's data; driver X cannot load driver Y's run). | — |
+
+---
+
+## 9. Personal data (POPI) ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| PRIV-001 | Collect only name, email and phone, plus delivery proof. No ID or passport numbers. | — |
+| PRIV-002 | Phone numbers are stored in international format and not validated as South African only. | — |
+| PRIV-003 | A phone number is visible only to: the person, their own camp's leads, coordinators, and, for a specific delivery, the assigned driver and the collection person. | — |
+| PRIV-004 | CSV exports with personal data are coordinator-only, and every export is logged. | — |
+| PRIV-005 | A short privacy notice at sign-up says what is kept, why, and who sees it. | — |
+| PRIV-006 | Raw migration exports are deleted after migration, and never stored in a shared folder or this repository. | — |
+| PRIV-007 | Unclaimed invitations are deleted at edition close. | — |
+| PRIV-008 | **Proposed:** proof-of-delivery photos and signatures are kept for 2 editions, then deleted. | — |
+| PRIV-009 | **No accounts are created on people's behalf.** Migration creates invitations; people create their own account when they claim. | — |
+
+---
+
+## 10. Audit ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| AUDIT-001 | An append-only log of every status change, override, good-standing change, price change and phase change. | — |
+| AUDIT-002 | Coordinator edits to containers, requests and settings record who made them and when. | — |
+
+---
+
+## 11. Money ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| MONEY-001 | Amounts are South African rand, stored as whole cents. | — |
+| MONEY-002 | Every total is calculated on the server, never in the browser. | — |
+| MONEY-003 | Prices are snapshotted on submit. | — |
+| MONEY-004 | If ⚠ Q1 brings in a payment gateway: an amount posted from the browser is never trusted; payments are confirmed by the gateway on the server; duplicate notifications are ignored. | — |
+
+---
+
+## 12. Time ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| TIME-001 | Times are stored in UTC and shown in South African time (Africa/Johannesburg). | — |
+| TIME-002 | Offline events keep both the device time and the server time. | — |
+
+---
+
+## 13. Reliability around build week ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| REL-001 | **Proposed:** a change freeze from 3 days before the first slot until the last delivery, apart from urgent fixes. | — |
+| REL-002 | Daily backups, with a restore tested before build week. | — |
+| REL-003 | A staging environment with realistic **fake** data (camps, containers, slots, runs), so the full flow, offline included, can be rehearsed. | — |
+| REL-004 | Printable manifests are the fallback if the app fails on site. A coordinator with paper can run deliveries. | — |
+
+---
+
+## 14. Performance and scale ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| PERF-001 | About 120 camps, a few hundred containers, 15–20 slots and a handful of drivers. | — |
+| PERF-002 | A driver's full day of runs downloads, without photos, in under 1 MB. | — |
+| PERF-003 | Photo uploads resume or retry, and accept HEIC (converted on upload). A failed upload never loses the queued action. | — |
+
+---
+
+## 15. Devices and accessibility ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| UX-001 | Camp lead: mobile-first, works from 360 px wide, also on desktop; no horizontal scrolling on phones. | — |
+| UX-002 | Coordinator: desktop, 1280 px and wider. | — |
+| UX-003 | On-site surfaces: current Chrome on Android and Safari on iOS at minimum. | — |
+| UX-004 | Manifests print cleanly on A4 with no app chrome. | — |
+| UX-005 | WCAG 2.1 AA contrast; on-site screens are high-contrast and readable in direct sun. | — |
+| UX-006 | Tap targets of at least 44 px; ERF, code and slot in large type. | — |
+| UX-007 | Plain-language copy. No internal terms such as "units" or "phase" on camp-facing screens. | — |
+
+---
+
+## 16. Cost and running it ❌
+
+| ID | Requirement | Last changed |
+| --- | --- | --- |
+| COST-001 | Cheap hosting and simple operations, suitable for a volunteer team. | — |
+| COST-002 | No paid third-party service without the project lead agreeing first (the product owners, under [`GOVERNANCE.md`](../../GOVERNANCE.md)). | — |
+| COST-003 | Settings carry over between editions, so each year starts as a review rather than a rebuild. | — |
