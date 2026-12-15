@@ -27,7 +27,7 @@ the product owners, not a gap to fill with a guess.
 | Name, email of a collection person | Collection persons | Their account (decision 005) | Their camp's leads; coordinators; the driver for that delivery (name only, with the phone) | Not stated |
 | Proof-of-delivery photos, signatures and the signer's name (optional) | Collection persons, anyone in frame | Proof of delivery (RULE-004; `02-data-model.md` §ProofOfDelivery) | Coordinators; the camp | **Proposed:** 2 editions (PRIV-008) |
 | GPS position at drop-off, where the phone provides it | The driver, indirectly | Proof of delivery (`02-data-model.md` §ProofOfDelivery) | Coordinators | Not stated |
-| Container photos and contents lists | Nobody directly, but photos may show people | Identifying containers; contents (Q12) | The camp; coordinators; drivers on the run | Not stated |
+| Container photos and contents lists | Nobody directly, but photos may show people | Identifying containers; contents ([decision 012](requirements/decisions-record/decision-012-accepted-a-contents-list-stays-required-and-vague-lists-are-not-flagged.md)) | The camp; coordinators; drivers on the run | Not stated |
 | Invitations | Contacts imported from Base44 | Re-registration (decision 008) | Coordinators | Deleted at edition close if unclaimed (PRIV-007) |
 | Raw Base44 export | 2026 contacts | Migration only | Fin and the developer, privately | Deleted when the migration closes (PRIV-006) |
 

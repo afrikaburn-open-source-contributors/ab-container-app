@@ -4,7 +4,7 @@ Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
 Decided by: not named in the pack, which records it as decided
 Status: accepted
 Source: pack D5 ([`DECISIONS.md`](../scope/DECISIONS.md))
-Related: CON-004, RULE-002, open question Q1
+Related: CON-004, RULE-002, open question Q1, [decision 009](decision-009-accepted-transport-is-paid-through-a-gateway-in-the-app.md)
 
 ## Context
 
@@ -24,3 +24,4 @@ assignment, flagged as unpaid.
 
 - What "unpaid" means in practice depends on open question **Q1** (whether the app
   takes payment, and whether an unpaid container can be delivered).
+- Q1 is answered by [decision 009](decision-009-accepted-transport-is-paid-through-a-gateway-in-the-app.md): payment goes through a gateway, and an unpaid request is not delivered.
