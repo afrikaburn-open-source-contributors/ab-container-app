@@ -105,7 +105,7 @@ request that introduces it adds the gate command here and runs it in CI**, after
    Each one is a deliberate choice: check the package, its publisher and its age. GitHub
    Actions are pinned to a commit, not a tag.
 
-### From the requirements (once code exists)
+### From the requirements (once app code exists)
 
 5. **Access is checked on the server, on every request**, and the access tests are written
    first, with negative cases (`requirements.md` §Access control). Hiding something in the
@@ -121,7 +121,7 @@ request that introduces it adds the gate command here and runs it in CI**, after
 10. **Collect the minimum personal data**, and show it only to the roles the requirements
     name (§Personal data).
 
-### Engineering practice (once code exists)
+### Engineering practice (once app code exists)
 
 Carried over from `ab-contributors-app`. These are engineering choices, not requirements;
 `ENG-001` may revise them.

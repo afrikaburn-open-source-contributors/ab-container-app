@@ -43,6 +43,10 @@ stack and hosting of the real app, isn't written yet.
 
   The tests use Node's built-in test runner, so there is no test framework.
 
+- **No specification needed.** "No new behaviour without an approved specification"
+  ([`AGENTS.md`](../../AGENTS.md), [`../specifications/`](../specifications/README.md)) is
+  about the app. The demo ships no behaviour to anyone: it acts out the wireframes and the
+  scope pack, so a change to it needs a pull request, not a specification.
 - **Not decided here:** anything about the real app's stack, hosting, data or offline
   approach. That stays with `ENG-001`. The maintainers' current intent is a Firebase backend
   for the real app; `ENG-001` records it, with the pack's developer questions
@@ -70,7 +74,7 @@ stack and hosting of the real app, isn't written yet.
     app" by accident.
 - Risks:
   - **Mistaken for the app.** Every screen says it is a demo, and the intro page says what
-    it leaves out. The hard rules in [`AGENTS.md`](../../AGENTS.md) that apply "once code
+    it leaves out. The hard rules in [`AGENTS.md`](../../AGENTS.md) that apply "once app code
     exists" (access on the server, money totalled on the server, offline actions applied
     once) are for the app, and the demo makes no claim to meet them.
   - **Real data.** The demo must only ever use the fictional cast. It is public.

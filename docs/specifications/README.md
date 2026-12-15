@@ -13,7 +13,8 @@ the requirements. The requirements ([`../requirements/`](../requirements/README.
 frozen scope pack, `requirements.md` and the decision records) say what and why, at
 user-story level. A specification closes every gap they leave: each state and transition,
 each permission, each validation and error, each edge case. **No new behaviour ships
-without an approved specification.**
+without an approved specification.** (The clickable demo in `prototype/` is exempt: see
+[ENG-003](../engineering-decisions/eng-003-accepted-a-clickable-demo-on-github-pages.md).)
 
 The scope pack already contains flows, a data model and status rules. They are
 requirements, not a specification: they show intent and leave edge cases open. A

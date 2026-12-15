@@ -6,7 +6,9 @@ delivery slots, delivers during build week (with offline tools on site, where th
 is no signal), and returns containers to storage after the event. It replaces the
 2026 app built on Base44.
 
-**Status: requirements and decisions.** There is no code yet.
+**Status: requirements and decisions.** There is no app code yet. A throwaway clickable
+demo for product owners lives in [`prototype/`](prototype/README.md) and is published on
+GitHub Pages ([ENG-003](docs/engineering-decisions/eng-003-accepted-a-clickable-demo-on-github-pages.md)).
 
 ## Start here
 

@@ -3,7 +3,8 @@
 Thanks for being here. This repository is for the AfrikaBurn Container App, the app that runs AfrikaBurn's theme camp container transport: a container registry kept from year to year, yearly transport requests, slot assignment, build-week delivery with offline tools on site, and post-event collection. It is
 volunteer-built and open source.
 
-**It is at the requirements stage. There is no code yet.** The most useful work right now
+**It is at the requirements stage. There is no app code yet.** (The clickable demo in
+[`prototype/`](prototype/README.md) is a throwaway for product owners, not the app.) The most useful work right now
 is reading the requirements and pointing at what is missing, ambiguous or contradictory.
 Writing a specification, or answering one of the developer questions in the scope pack, is
 the next most useful.
@@ -119,7 +120,8 @@ them.
 ### Enforcement
 
 [`scripts/check-commit-title.sh`](scripts/check-commit-title.sh) holds the rules. It has no
-dependencies, on purpose: this repository installs nothing.
+dependencies, on purpose: the checks for docs and commits install nothing. Only the demo
+in `prototype/` has packages.
 
 | where | what | |
 | --- | --- | --- |
