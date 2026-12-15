@@ -47,6 +47,7 @@ When `ENG-001` is accepted, the same pull request (or the next) adds:
 | 001 | Stack and hosting (reserved, not yet written) | — | — |
 | [002](eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md) | Sign-in and camp data come from the Contributors App | accepted | 2026-12-13 |
 | [003](eng-003-accepted-a-clickable-demo-on-github-pages.md) | A clickable demo for the product owners, hosted on GitHub Pages | accepted | 2026-12-15 |
+| [004](eng-004-proposed-product-owner-feedback-through-firebase.md) | Product owner feedback from the demo, through Firebase, as GitHub issues | proposed | 2026-12-15 |
 
 ## Template
 
@@ -74,3 +75,4 @@ Related: <requirement IDs, decision records, specifications>
 | ENG-001 | Stack and hosting | _not yet written_ |
 | ENG-002 | Sign-in and camp data come from the Contributors App | accepted |
 | ENG-003 | A clickable demo for the product owners, hosted on GitHub Pages | accepted |
+| ENG-004 | Product owner feedback from the demo, through Firebase, as GitHub issues | proposed |
