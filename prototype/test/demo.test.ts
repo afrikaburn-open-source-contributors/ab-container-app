@@ -86,3 +86,52 @@ test("a coordinator can't move a container into a slot without room", () => {
   assert.equal(requestFor(c, "FOF-2")!.line.slotId, "wed-0800");
   assert.equal(requestFor(c, "FOF-2")!.line.pinned, true);
 });
+
+const play = (s: ReturnType<typeof buildScenario>, ...actions: Parameters<typeof reducer>[1][]) => actions.reduce(reducer, s);
+
+test("a change request moves the container only if the new slot has room", () => {
+  let s = buildScenario("build_week");
+  const ref = "FOF-27-1";
+  s = play(s, { type: "REQUEST_CHANGE", ref, change: { slot: "wed-0800", note: "Crew arrives late" } });
+  assert.equal(s.requests.find((r) => r.ref === ref)!.change!.status, "open");
+  s = play(s, { type: "DECIDE_CHANGE", ref, decision: "approve", reason: "" });
+  const req = s.requests.find((r) => r.ref === ref)!;
+  assert.equal(req.change!.status, "approved");
+  assert.ok(req.lines.every((l) => l.slotId === "wed-0800" && l.slotState === "confirmed"));
+  for (const slot of s.slots) assert.ok(usedUnits(s, slot.id) <= slot.capacity);
+});
+
+test("rescheduling a whole slot moves every container and emails each camp", () => {
+  let s = buildScenario("build_week");
+  const before = s.emails.length;
+  s = play(s, { type: "RESCHEDULE_SLOT", fromSlotId: "tue-0930", toSlotId: "thu-0800", reason: "Wind on the road" });
+  const moved = s.requests.flatMap((r) => r.lines).filter((l) => l.slotState === "confirmed" && l.slotId === "tue-0930");
+  assert.equal(moved.length, 0);
+  assert.ok(s.emails.length > before);
+  assert.ok(s.runs.every((r) => r.kind !== "delivery" || r.codes.length > 0));
+});
+
+test("collection runs pick up packed containers, Quagga first, and closing the year counts the years", () => {
+  let s = buildScenario("post_event");
+  const codes = s.requests.flatMap((r) => r.lines).filter((l) => l.stage === "awaiting_collection").map((l) => l.code);
+  s = play(s, { type: "DEVICE_ONLINE", device: "lead", online: true }, ...codes.map((code) => ({ type: "LEAD_PACKED" as const, code, locked: true })), { type: "CREATE_COLLECTION_RUN" });
+  const run = s.runs.find((r) => r.kind === "collection")!;
+  assert.deepEqual([...run.codes].sort(), [...codes].sort());
+  const rank = { quagga: 0, danis: 1, capetown: 2 };
+  const order = run.codes.map((c) => rank[requestFor(s, c)!.line.postStorage]);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  const years = s.containers.find((c) => c.code === codes[0])!.yearsActive;
+  s = play(s, ...codes.map((code) => ({ type: "OVERRIDE_STAGE" as const, code, stage: "returned" as const, reason: "Back at the yard" })), { type: "CLOSE_YEAR" });
+  assert.equal(s.phase, "closed");
+  assert.equal(s.containers.find((c) => c.code === codes[0])!.yearsActive, years + 1);
+});
+
+test("recording a payment puts an unpaid container back on its delivery run", () => {
+  let s = buildScenario("build_week");
+  const ldi = s.requests.find((r) => r.campId === "long-drop-inn")!;
+  assert.equal(paymentStatus(ldi), "unpaid");
+  const onRun = (st: typeof s) => st.runs.some((r) => r.codes.includes("LDI-1"));
+  assert.equal(onRun(s), false);
+  s = play(s, { type: "RECORD_PAYMENT", ref: ldi.ref, kind: "payment", amount: 10_000_000, method: "EFT", reference: ldi.ref, date: "Mon 26 Apr" });
+  assert.equal(onRun(s), true);
+});
