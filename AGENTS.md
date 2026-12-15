@@ -16,8 +16,10 @@ truth below. It never overrides them.
 
 ## Read this first
 
-1. **There is no code and no deployment yet.** Most work right now is documentation:
-   restating requirements, writing specifications, recording decisions.
+1. **There is no app code and no deployment of the app yet.** Most work right now is
+   documentation: restating requirements, writing specifications, recording decisions. The
+   clickable demo in [`prototype/`](prototype/README.md) is a throwaway for the product
+   owners, not the app ([ENG-003](docs/engineering-decisions/eng-003-accepted-a-clickable-demo-on-github-pages.md)).
 2. **Real personal data never enters this repository.** The 2026 Base44 export (names, email addresses and phone numbers of 2026's camp contacts) is held privately by Fin and the developer, and is deleted once the migration is closed ([decision 008](docs/requirements/decisions-record/decision-008-accepted-migrate-from-base44-and-camps-claim-their-containers.md)). It is never committed, not even in part. Its structure is already documented without the data in [`base44-schema.md`](docs/requirements/scope/migration/base44-schema.md). Fixtures, examples,
    screenshots and test data are always fictional (§Cast).
 3. **The repository is public.** Anything committed is published, and stays in the history
@@ -41,6 +43,7 @@ docs/requirements/          requirements.md (PREFIX-NNN IDs), decision records, 
 docs/specifications/        airtight specifications, one per piece of work
 docs/engineering-decisions/ ENG-NNN: stack, hosting, subsystem design (ENG-001 = stack, not yet written)
 scripts/                    check-commit-title.sh, check-docs.py, and their tests
+prototype/                  the clickable demo for the product owners (ENG-003), not the app
 ```
 
 ## Requirements and specifications
@@ -71,9 +74,18 @@ scripts/check-commit-title.test.sh && scripts/check-docs.test.sh        # test t
 git config core.hooksPath .githooks                                     # check commits as you write them
 ```
 
-There is no build, test or lint gate yet. **When code arrives, the pull request that
-introduces it adds the gate command here and runs it in CI**, after `ENG-001` (stack and
-hosting) is accepted.
+The clickable demo ([`prototype/`](prototype/README.md)) has its own commands. CI runs
+`pnpm check` on every pull request.
+
+```bash
+cd prototype && pnpm install --frozen-lockfile   # install the demo's pinned dependencies
+pnpm dev                                         # run it at http://localhost:3100
+pnpm check                                       # types, tests, static build (CI runs it)
+```
+
+The app itself has no build, test or lint gate yet. **When app code arrives, the pull
+request that introduces it adds the gate command here and runs it in CI**, after `ENG-001`
+(stack and hosting) is accepted.
 
 ## Hard rules
 
@@ -86,10 +98,12 @@ hosting) is accepted.
 3. **No secrets, no real personal data, no raw exports**, in any file, issue or pull request.
    `.gitignore` blocks spreadsheet files at the repository root and `.env*` files as a
    backstop, not as the control.
-4. **No dependency without a reason written down.** This repository installs nothing today.
-   The first dependency comes with the stack decision (`ENG-001`); each one after is a
-   deliberate choice: check the package, its publisher and its age. GitHub Actions are
-   pinned to a commit, not a tag.
+4. **No dependency without a reason written down.** The app installs nothing yet; its
+   first dependency comes with the stack decision (`ENG-001`). The demo in `prototype/` has
+   its own, with their reasons in
+   [ENG-003](docs/engineering-decisions/eng-003-accepted-a-clickable-demo-on-github-pages.md).
+   Each one is a deliberate choice: check the package, its publisher and its age. GitHub
+   Actions are pinned to a commit, not a tag.
 
 ### From the requirements (once code exists)
 
