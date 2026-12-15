@@ -51,6 +51,8 @@ jobs:
   demo:
     name: clickable demo
     runs-on: ubuntu-latest
+    # A title or description edit changes no code, so the demo isn't rebuilt for it.
+    if: github.event.action != 'edited'
     defaults:
       run:
         working-directory: prototype
