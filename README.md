@@ -17,6 +17,7 @@ is no signal), and returns containers to storage after the event. It replaces th
 | Read the original scope, flows and wireframes | [`docs/requirements/scope/`](docs/requirements/scope/README.md) (frozen) |
 | Write or review a specification | [`docs/specifications/`](docs/specifications/README.md) |
 | Answer the developer questions (stack, hosting, offline) | [`docs/engineering-decisions/`](docs/engineering-decisions/README.md) |
+| See the design system, its tokens and the clickable wireframes | [`docs/design/`](docs/design/README.md) |
 | Contribute | [`CONTRIBUTING.md`](CONTRIBUTING.md), then [`docs/README.md`](docs/README.md) |
 | Work on it as an AI agent | [`AGENTS.md`](AGENTS.md) |
 
