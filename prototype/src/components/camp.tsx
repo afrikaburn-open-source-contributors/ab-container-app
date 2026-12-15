@@ -3,10 +3,11 @@
 /* Pieces shared by the project lead's screens. */
 
 import { useRouter } from "next/navigation";
-import { STORAGE_NAMES, STORAGE_SHORT, shortStamp } from "@/lib/format.ts";
+import { rand, STORAGE_NAMES, STORAGE_SHORT, shortStamp } from "@/lib/format.ts";
+import { cardFee, linePrice } from "@/lib/price.ts";
 import { campStatus, getCamp, requestFor } from "@/lib/model.ts";
 import { PEOPLE } from "@/lib/seed.ts";
-import type { Container, Stage, State } from "@/lib/types.ts";
+import type { Container, Stage, State, StorageId } from "@/lib/types.ts";
 import { Card, Chip, Code, RouteStrip } from "./ui.tsx";
 
 /** Alice's projects: the ones she leads or helps with. */
@@ -55,5 +56,33 @@ export function ContainerCard({ s, c, href, action }: { s: State; c: Container; 
       <div className="cx-spread"><Chip tone={st.tone}>{st.text}</Chip><span className="cx-link" style={{ fontSize: 14 }}>{action ?? "View"}</span></div>
       {st.asOf && s.phase === "operations" ? <span className="cx-asof">As of {shortStamp(st.asOf, s.clock.day)}</span> : null}
     </Card>
+  );
+}
+
+/** The price breakdown from 02-domain-model, one block per container (wireframe price table). */
+export function PriceTable({ lines, gateway }: { lines: { code: string; name: string; size: 6 | 12; from: StorageId; to: StorageId }[]; gateway: boolean }) {
+  let total = 0;
+  const rows = lines.flatMap((l) => {
+    const p = linePrice(l.size, l.from, l.to);
+    total += p.total;
+    const via = l.from === "quagga" ? "Quagga → site" : `${STORAGE_SHORT[l.from]} → site via Quagga`;
+    return [
+      <tr key={`${l.code}-h`} className="sub"><td><Code code={l.code} /> {l.name} · {l.size} m</td><td>{rand(p.total)}</td></tr>,
+      <tr key={`${l.code}-a`}><td>To the event ({via})</td><td>{rand(p.toEvent)}</td></tr>,
+      <tr key={`${l.code}-b`}><td>From the event (site → {STORAGE_SHORT[l.to]})</td><td>{rand(p.fromEvent)}</td></tr>,
+      <tr key={`${l.code}-c`}><td>Admin fee, 2 legs</td><td>{rand(p.admin)}</td></tr>,
+      <tr key={`${l.code}-d`}><td>AB surcharge 5%</td><td>{rand(p.surcharge)}</td></tr>,
+      <tr key={`${l.code}-e`}><td>Storage at {STORAGE_SHORT[l.to]} next year</td><td>{p.storage ? rand(p.storage) : l.to === "capetown" ? "Not charged" : "Free"}</td></tr>,
+    ];
+  });
+  const fee = gateway ? cardFee(total) : 0;
+  return (
+    <table className="cx-price">
+      <tbody>
+        {rows}
+        {gateway ? <tr><td>Card fee 3.4%</td><td>{rand(fee)}</td></tr> : null}
+        <tr className="total"><td>Total</td><td>{rand(total + fee)}</td></tr>
+      </tbody>
+    </table>
   );
 }
