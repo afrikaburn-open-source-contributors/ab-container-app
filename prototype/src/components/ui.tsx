@@ -3,7 +3,7 @@
 /* Building blocks from the wireframes (screens-common.js), as React components on the design system's cx-* classes. */
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode, useId } from "react";
 import { QUESTIONS, Q_STATUS_LABEL } from "@/lib/questions.ts";
 
 const PATHS: Record<string, string> = {
@@ -89,8 +89,9 @@ export function TextLink({ children, href, onClick }: { children: ReactNode; hre
   return <button type="button" className="cx-link link-btn" onClick={onClick}>{children}</button>;
 }
 
-export function Choice({ label, sub, end, selected, locked, onToggle, radio, style }: {
-  label: ReactNode; sub?: ReactNode; end?: ReactNode; selected?: boolean; locked?: boolean; onToggle?: () => void; radio?: boolean; style?: CSSProperties;
+/** A tick box or radio as a big tappable row. `tag` sits beside it (for a question tag), never inside the button. */
+export function Choice({ label, sub, end, selected, locked, onToggle, radio, style, tag }: {
+  label: ReactNode; sub?: ReactNode; end?: ReactNode; selected?: boolean; locked?: boolean; onToggle?: () => void; radio?: boolean; style?: CSSProperties; tag?: ReactNode;
 }) {
   const cls = `cx-choice${selected ? " selected" : ""}${locked ? " locked" : ""}`;
   const inner = (
@@ -103,12 +104,15 @@ export function Choice({ label, sub, end, selected, locked, onToggle, radio, sty
       {end ? <span className="end">{end}</span> : null}
     </>
   );
-  if (locked || !onToggle) return <div className={cls} style={style} aria-disabled={locked || undefined}>{inner}</div>;
-  return (
-    <button type="button" className={`${cls} choice-btn`} role={radio ? "radio" : "checkbox"} aria-checked={!!selected} onClick={onToggle} style={style}>
-      {inner}
-    </button>
-  );
+  const el = locked || !onToggle
+    ? <div className={cls} style={style} aria-disabled={locked || undefined}>{inner}</div>
+    : (
+      <button type="button" className={`${cls} choice-btn`} role={radio ? "radio" : "checkbox"} aria-checked={!!selected} onClick={onToggle} style={style}>
+        {inner}
+      </button>
+    );
+  if (!tag) return el;
+  return <div className="choice-wrap">{el}<span className="choice-tag">{tag}</span></div>;
 }
 
 export function Radio(props: Omit<Parameters<typeof Choice>[0], "radio">) {
@@ -119,7 +123,7 @@ export function Field({ label, value, onChange, hint, error, readOnly, placehold
   label: ReactNode; value: string; onChange?: (v: string) => void; hint?: ReactNode; error?: ReactNode; readOnly?: boolean;
   placeholder?: string; multiline?: boolean; type?: string; end?: ReactNode; upper?: boolean; inputMode?: "text" | "email" | "tel" | "numeric" | "decimal";
 }) {
-  const [id] = useState(() => `f-${Math.random().toString(36).slice(2, 8)}`);
+  const id = useId();
   const set = (v: string) => onChange?.(upper ? v.toUpperCase() : v);
   return (
     <div className={`cx-field${error ? " invalid" : ""}`}>
@@ -139,7 +143,7 @@ export function Field({ label, value, onChange, hint, error, readOnly, placehold
 }
 
 export function Select({ label, value, options, onChange, hint }: { label: ReactNode; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; hint?: ReactNode }) {
-  const [id] = useState(() => `s-${Math.random().toString(36).slice(2, 8)}`);
+  const id = useId();
   return (
     <div className="cx-field">
       <label htmlFor={id}>{label}</label>

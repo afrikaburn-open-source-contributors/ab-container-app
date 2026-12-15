@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { activeCamp, PriceTable } from "@/components/camp.tsx";
 import { PhoneApp } from "@/components/frames.tsx";
 import { Alt, Banner, Btn, Choice, Code, Empty, Field, KV, Q, QBox, Radio, Select, Steps, TextLink } from "@/components/ui.tsx";
-import { rand, STORAGE_NAMES, STORAGE_SHORT } from "@/lib/format.ts";
+import { rand, STORAGE_NAMES } from "@/lib/format.ts";
 import { campRequests, getContainer, getSlot, requestFor, slotLabel } from "@/lib/model.ts";
 import { cardFee, linePrice, STORAGE_YEAR } from "@/lib/price.ts";
 import { DAYS, PEOPLE, PRIORITY_REASONS, REQUIRED_PHOTOS } from "@/lib/seed.ts";
@@ -110,7 +110,7 @@ export default function Wizard() {
           ))}
         </div>
       ))}
-      <Radio label={<>Any slot works for us <Q code="P" /></>} sub="Gives AB more room to fit you in" selected={d.anySlot} onToggle={() => set({ anySlot: true, preferredSlotId: null, split: false })} />
+      <Radio label="Any slot works for us" tag={<Q code="P" />} sub="Gives AB more room to fit you in" selected={d.anySlot} onToggle={() => set({ anySlot: true, preferredSlotId: null, split: false })} />
       {containers.length > 1 && !d.anySlot ? (
         <QBox code="Q7">
           <Choice label="Put our containers on different slots" sub="For example the kitchen at 09:30 and the workshop later in the day" selected={d.split} onToggle={() => set({ split: !d.split })} />

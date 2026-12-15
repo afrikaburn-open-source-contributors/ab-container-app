@@ -58,7 +58,7 @@ export default function Change() {
           <p className="cx-hint">Only slots with room for your {live.length === 1 ? "container" : "containers"} show here.</p>
         </div>
       ) : null}
-      <Choice label={<>Collection person <Q code="P" text="self-service" /></>} sub="Up to 3 days before your slot, this changes straight away" selected={cp} onToggle={() => setCp(!cp)} />
+      <Choice label="Collection person" tag={<Q code="P" text="self-service" />} sub="Up to 3 days before your slot, this changes straight away" selected={cp} onToggle={() => setCp(!cp)} />
       <Choice label="Post-event storage" sub="Shows how the price would change" selected={storage} onToggle={() => setStorage(!storage)} />
       {storage ? (
         <div style={{ paddingLeft: 16 }} className="cx-stack">
