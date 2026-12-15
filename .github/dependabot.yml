@@ -25,3 +25,30 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "chore(prototype)"
+
+  # The feedback backend's rules-test tooling (ENG-004): firebase-tools and the emulator
+  # test helpers. Never shipped.
+  - package-ecosystem: npm
+    directory: "/prototype/firebase"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    groups:
+      feedback-tooling:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(prototype)"
+
+  # The Cloud Function that files feedback as GitHub issues (ENG-004).
+  - package-ecosystem: npm
+    directory: "/prototype/firebase/functions"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    groups:
+      feedback-function:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(prototype)"
