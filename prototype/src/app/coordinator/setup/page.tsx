@@ -85,7 +85,7 @@ export default function Setup() {
             <div className="cx-stack">
               <Card>
                 <div className="cx-spread"><h3>Fees</h3><Q code="Q13" /></div>
-                <KV rows={[["Admin fee per leg", rand(ADMIN_FEE_PER_LEG)], ["AB surcharge", `${SURCHARGE_RATE * 100}%`], ["Card fee", `${(CARD_FEE_RATE * 100).toFixed(1)}% (gateway only)`]]} />
+                <KV rows={[["Admin fee per leg", rand(ADMIN_FEE_PER_LEG)], ["AB surcharge", `${SURCHARGE_RATE * 100}%`], ["Card fee", <span key="cf">{(CARD_FEE_RATE * 100).toFixed(1)}% (gateway only) <Q code="Q1" text="if passed on" /></span>]]} />
               </Card>
               <Card>
                 <h3>What camps will see</h3>
@@ -161,7 +161,7 @@ export default function Setup() {
           </Card>
           <Card>
             <h3>Photos and priority</h3>
-            <KV rows={[["Required photos", REQUIRED_PHOTOS.join(", ")], ["Optional photos", OPTIONAL_PHOTOS.join(", ")], ["Priority reasons", PRIORITY_REASONS.map((p) => `${p.label} (${p.weight})`).join(", ")], ["Priority reason required", "Yes"]]} />
+            <KV rows={[["Required photos", REQUIRED_PHOTOS.join(", ")], ["Optional photos", OPTIONAL_PHOTOS.join(", ")], ["Priority reasons", <span key="pr">{PRIORITY_REASONS.map((p) => `${p.label} (${p.weight})`).join(", ")} <Q code="P" text="proposed" /></span>], ["Priority reason required", "Yes"]]} />
           </Card>
           <QBox code="Q1">
             <b>Payment mode</b>{" "}

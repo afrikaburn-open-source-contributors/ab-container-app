@@ -179,7 +179,7 @@ export default function BuildWeek() {
         return (
           <Card key={run.id}>
             <div className="cx-spread">
-              <h3>Slot {slot?.start} · Convoy 1 · Jabu</h3>
+              <h3>Slot {slot?.start} · {run.convoy ?? "Convoy 1"} · {state.drivers.find((d) => d.id === run.driverId)?.name ?? run.driverId}</h3>
               <span className="cx-row">
                 <span className="cx-asof">{run.lastSync ? `Driver last synced ${sync(run.lastSync)} at the gate. What happened since then isn't shown yet.` : "Driver hasn't synced yet."}</span>
                 <TextLink href={`/coordinator/manifest?run=${run.id}`}>Manifest</TextLink>

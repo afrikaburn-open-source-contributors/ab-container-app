@@ -42,7 +42,7 @@ export function Icon({ name, size, style }: { name: IconName; size?: number; sty
   );
 }
 
-/** Container codes are plates (prefix + boxed number). References like FOF-27-1 are outlined labels. */
+/** Container codes are plates (prefix + boxed number). References like FOF-CT-2027 are outlined labels. */
 export function Code({ code, xl }: { code: string; xl?: boolean }) {
   const m = /^([A-Z]+)-(\d+)$/.exec(code);
   if (!m) return <span className="cx-ref">{code}</span>;
@@ -97,10 +97,10 @@ export function Choice({ label, sub, end, selected, locked, onToggle, radio, sty
   const inner = (
     <>
       {locked ? <Icon name="lock" size={20} /> : <span className="cx-box" style={radio ? { borderRadius: "50%" } : undefined} />}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600 }}>{label}</div>
-        {sub ? <div className="cx-hint">{sub}</div> : null}
-      </div>
+      <span style={{ display: "block", flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontWeight: 600 }}>{label}</span>
+        {sub ? <span className="cx-hint" style={{ display: "block" }}>{sub}</span> : null}
+      </span>
       {end ? <span className="end">{end}</span> : null}
     </>
   );
@@ -113,6 +113,11 @@ export function Choice({ label, sub, end, selected, locked, onToggle, radio, sty
     );
   if (!tag) return el;
   return <div className="choice-wrap">{el}<span className="choice-tag">{tag}</span></div>;
+}
+
+/** Groups radios for screen readers without changing the layout around them. */
+export function RadioGroup({ label, children }: { label: string; children: ReactNode }) {
+  return <div role="radiogroup" aria-label={label} style={{ display: "contents" }}>{children}</div>;
 }
 
 export function Radio(props: Omit<Parameters<typeof Choice>[0], "radio">) {

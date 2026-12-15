@@ -10,7 +10,7 @@ export default function After() {
   const { state } = useStore();
   const camp = activeCamp(state);
   const lines = campRequests(state, camp.id).flatMap((r) => r.lines.filter((l) => l.stage));
-  const waiting = lines.filter((l) => l.stage === "awaiting_collection" && !getContainer(state, l.code)?.packed && !state.devices.lead.queue.some((a) => a.kind === "packed" && a.code === l.code));
+  const waiting = lines.filter((l) => l.stage === "awaiting_collection" && !getContainer(state, l.code)?.packed);
   const runs = state.runs.filter((r) => r.kind === "collection" && r.codes.some((code) => lines.some((l) => l.code === code)));
   if (!lines.length) return <PhoneApp title="Containers" tab="containers"><Empty>Nothing delivered for {camp.name} this year. Pick the &quot;After the event&quot; moment in the demo bar.</Empty></PhoneApp>;
   return (

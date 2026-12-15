@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cpRequests } from "@/components/site.tsx";
 import { SiteApp } from "@/components/frames.tsx";
-import { Btn, Field, Photo, Radio, Select } from "@/components/ui.tsx";
+import { Btn, Field, Photo, Radio, RadioGroup, Select } from "@/components/ui.tsx";
 import { useGo, useStore } from "@/lib/store.tsx";
 
 const PROBLEMS = ["Container damaged", "Dropped in the wrong spot", "Can't get to my ERF", "Truck hasn't arrived", "Something else"];
@@ -19,7 +19,7 @@ export default function Problem() {
   const [photo, setPhoto] = useState(false);
   return (
     <SiteApp device="cp" title="Report a problem" back="/collection">
-      {PROBLEMS.map((p) => <Radio key={p} label={p} selected={problem === p} onToggle={() => setProblem(p)} />)}
+      <RadioGroup label="Problem">{PROBLEMS.map((p) => <Radio key={p} label={p} selected={problem === p} onToggle={() => setProblem(p)} />)}</RadioGroup>
       {codes.length > 1 ? <Select label="Which container" value={code} onChange={setCode} options={codes.map((c) => ({ value: c, label: c }))} /> : null}
       <Field label="Note" value={note} onChange={setNote} placeholder="Slot ended 11:00, no truck yet" />
       <div className="cx-photos"><Photo label="Add photo" has={photo} onToggle={() => setPhoto(!photo)} /></div>

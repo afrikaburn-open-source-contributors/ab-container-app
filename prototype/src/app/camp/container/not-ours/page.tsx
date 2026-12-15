@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PhoneApp } from "@/components/frames.tsx";
-import { Btn, Empty, Field, Q, Radio } from "@/components/ui.tsx";
+import { Btn, Empty, Field, Q, Radio, RadioGroup } from "@/components/ui.tsx";
 import { getContainer } from "@/lib/model.ts";
 import { useGo, useParam, useStore } from "@/lib/store.tsx";
 
@@ -20,6 +20,7 @@ export default function NotOurs() {
     <PhoneApp title={c.code} back={`/camp/container?code=${c.code}`}>
       <div><Q code="P" /></div>
       <h2>Tell AB about {c.code}</h2>
+      <RadioGroup label="What happened">
       {REASONS.map((r) => (
         <div key={r} className="cx-stack">
           <Radio label={r} selected={reason === r} onToggle={() => setReason(r)} />
@@ -28,6 +29,7 @@ export default function NotOurs() {
           ) : null}
         </div>
       ))}
+      </RadioGroup>
       <Btn block onClick={() => {
         dispatch({ type: "NOT_OURS", code: c.code, reason, detail });
         toast("Sent to AB.");

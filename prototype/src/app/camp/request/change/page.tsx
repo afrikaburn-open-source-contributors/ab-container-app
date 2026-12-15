@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PhoneApp } from "@/components/frames.tsx";
-import { Banner, Btn, Choice, Chip, Empty, Field, KV, Q, QBox, Radio } from "@/components/ui.tsx";
+import { Banner, Btn, Choice, Chip, Empty, Field, KV, Q, QBox, Radio, RadioGroup } from "@/components/ui.tsx";
 import { rand, STORAGE_NAMES } from "@/lib/format.ts";
 import { getContainer, getRequest, getSlot, slotLabel, usedUnits } from "@/lib/model.ts";
 import { linePrice } from "@/lib/price.ts";
@@ -54,7 +54,7 @@ export default function Change() {
       <Choice label="Delivery slot" selected={slot} onToggle={() => setSlot(!slot)} />
       {slot ? (
         <div style={{ paddingLeft: 16 }} className="cx-stack">
-          {options.map((s) => <Radio key={s.id} label={slotLabel(s)} selected={slotId === s.id} onToggle={() => setSlotId(s.id)} />)}
+          <RadioGroup label="New slot">{options.map((s) => <Radio key={s.id} label={slotLabel(s)} selected={slotId === s.id} onToggle={() => setSlotId(s.id)} />)}</RadioGroup>
           <p className="cx-hint">Only slots with room for your {live.length === 1 ? "container" : "containers"} show here.</p>
         </div>
       ) : null}

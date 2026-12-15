@@ -21,7 +21,7 @@ export default function CollectionHome() {
   const camp = getCamp(state, req.campId)!;
   const lines = req.lines.filter((l) => l.slotState === "confirmed");
   const slot = getSlot(state, lines[0].slotId);
-  const run = state.runs.find((r) => r.kind === "delivery" && r.slotId === slot?.id);
+  const run = state.runs.find((r) => r.kind === "delivery" && r.codes.some((c) => lines.some((l) => l.code === c))) ?? state.runs.find((r) => r.kind === "delivery" && r.slotId === slot?.id);
   const ready = readyOnDevice(state, "cp", camp.id);
   const stages = lines.map((l) => ({ l, st: deviceStage(state, "cp", l.code) }));
   const delivered = stages.filter((x) => x.st.stage === "delivered" || x.st.stage === "awaiting_collection");
@@ -79,7 +79,7 @@ export default function CollectionHome() {
           ) : ready.at ? (
             <>
               <Banner tone="success" title={`AB knows you're ready ✓ ${shortStamp(ready.at, today)}`} icon="check" />
-              {run ? <div className="cx-card"><b>Latest</b><p>Convoy 1 is planned to leave Quagga for your slot at {slot?.start}.</p><span className="cx-asof">Driver&apos;s last update {shortStamp(run.lastSync, today) || "not yet"}</span></div> : null}
+              {run ? <div className="cx-card"><b>Latest</b><p>{run.convoy ?? "Convoy 1"} is planned to leave Quagga for your slot at {slot?.start}.</p><span className="cx-asof">Driver&apos;s last update {shortStamp(run.lastSync, today) || "not yet"}</span></div> : null}
               <p style={{ fontWeight: 700 }}>{d.online ? "Head back to your ERF to meet the truck." : "Wait at your ERF for the truck."}</p>
             </>
           ) : (

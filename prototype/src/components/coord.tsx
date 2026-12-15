@@ -3,7 +3,7 @@
 /* Shared parts of the coordinator's console. */
 
 import { useState, type ReactNode } from "react";
-import { Btn as B, Chip, Code, Dialog, Field, KV, Q as QTag, Radio, Select, Tag } from "@/components/ui.tsx";
+import { Btn as B, Chip, Code, Dialog, Field, KV, Q as QTag, Radio, RadioGroup, Select, Tag } from "@/components/ui.tsx";
 import { STORAGE_SHORT, rand } from "@/lib/format.ts";
 import { PAYMENT_LABEL, getCamp, getRequest, getSlot, isPaid, paidNet, payable, paymentStatus, slotShort } from "@/lib/model.ts";
 import { useStore } from "@/lib/store.tsx";
@@ -114,7 +114,7 @@ export function RecordPaymentDialog({ refId, onClose }: { refId: string; onClose
     >
       <p><QTag code="Q1" text="payment" /> {state.edition.paymentMode === "gateway" ? "Card payments in the app record themselves. Use this for EFT, cash and refunds." : "Tracked mode: AB collects by EFT and you record each payment here."}</p>
       <KV rows={[["Camp", getCamp(state, req.campId)?.name], ["Total", rand(payable(req))], ["Paid so far", rand(paidNet(req))], ["Balance", rand(due)]]} />
-      <div className="cx-row">
+      <div className="cx-row" role="radiogroup" aria-label="Payment or refund">
         <Radio label="Payment" selected={kind === "payment"} onToggle={() => setKind("payment")} />
         <Radio label="Refund" tag={<QTag code="Q3" />} selected={kind === "refund"} onToggle={() => setKind("refund")} />
       </div>
@@ -149,10 +149,10 @@ export function MessageDialog({ campIds, title, onClose, filterLabel, allIds }: 
       </>}
     >
       {allIds ? (
-        <>
+        <RadioGroup label="Who gets it">
           <Radio label={`Everyone matching the filter${filterLabel ? `: ${filterLabel}` : ""}`} sub={`${campIds.length} camps`} selected={scope === "filter"} onToggle={() => setScope("filter")} />
           <Radio label="All camps with requests" sub={`${allIds.length} camps`} selected={scope === "all"} onToggle={() => setScope("all")} />
-        </>
+        </RadioGroup>
       ) : null}
       <p className="cx-hint">To: leads and alternate contacts of {ids.map((id) => getCamp(state, id)?.name).join(", ") || "nobody"}. Email only in V1 (N22).</p>
       <Field label="Subject" value={subject} onChange={setSubject} />

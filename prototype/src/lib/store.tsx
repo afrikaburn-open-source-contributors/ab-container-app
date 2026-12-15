@@ -42,8 +42,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY || !e.newValue) return;
-      fromOtherTab.current = true;
-      rawDispatch({ type: "REPLACE", state: JSON.parse(e.newValue) as State });
+      try {
+        const next = JSON.parse(e.newValue) as State;
+        if (next.version !== 1) return;
+        fromOtherTab.current = true;
+        rawDispatch({ type: "REPLACE", state: next });
+      } catch {
+        /* another tab wrote something unreadable: keep this tab as it is */
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

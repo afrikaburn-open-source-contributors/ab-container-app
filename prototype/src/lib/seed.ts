@@ -28,10 +28,12 @@ export function makeSlots(): Slot[] {
   );
 }
 
+/** The pack's proposed list (02-data-model.md §Edition settings): proposed, not decided. */
 export const PRIORITY_REASONS: { label: string; weight: number }[] = [
-  { label: "Kitchen or infrastructure", weight: 3 },
-  { label: "Theme camp core", weight: 2 },
-  { label: "Other", weight: 1 },
+  { label: "Tent / shade setup", weight: 3 },
+  { label: "Site access", weight: 2 },
+  { label: "Perishables", weight: 2 },
+  { label: "General", weight: 1 },
 ];
 
 export const REQUIRED_PHOTOS = ["Front with code", "Side"];

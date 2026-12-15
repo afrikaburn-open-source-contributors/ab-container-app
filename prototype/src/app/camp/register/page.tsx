@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { activeCamp } from "@/components/camp.tsx";
 import { PhoneApp } from "@/components/frames.tsx";
-import { Btn, Choice, Field, Icon, Photo, Q, Radio, TextLink } from "@/components/ui.tsx";
+import { Btn, Choice, Field, Icon, Photo, Q, Radio, RadioGroup, TextLink } from "@/components/ui.tsx";
 import { rand } from "@/lib/format.ts";
 import { codeTaken } from "@/lib/model.ts";
 import { STORAGE_YEAR } from "@/lib/price.ts";
@@ -36,13 +36,15 @@ export default function Register() {
         end={trimmed && !taken && shaped ? <span style={{ color: "var(--success-ink)", fontSize: 13, fontWeight: 700 }}>✓ Available</span> : undefined} />
       {taken ? <TextLink href="/coordinator/payments?message=one">Contact AB</TextLink> : <p className="cx-hint">Demo: type KK-1 to see a code another camp already has. The app never says which camp.</p>}
       <span className="cx-label">Size</span>
-      <div className="cx-row">
+      <div className="cx-row" role="radiogroup" aria-label="Size">
         <Radio label="6 m" selected={size === 6} onToggle={() => setSize(6)} style={{ flex: 1 }} />
         <Radio label="12 m" selected={size === 12} onToggle={() => setSize(12)} style={{ flex: 1 }} />
       </div>
       <span className="cx-label">Where is it stored now? <Q code="Q15" /></span>
+      <RadioGroup label="Where is it stored now">
       <Radio label="Dani's Yard" end={`${rand(STORAGE_YEAR.danis[size])} / yr`} selected={storage === "danis"} onToggle={() => setStorage("danis")} />
       <Radio label="Cape Town, your own storage" end="Not charged" selected={storage === "capetown"} onToggle={() => setStorage("capetown")} />
+      </RadioGroup>
       <Choice locked label="Quaggafontein" sub="Requires good standing (2 active years + camo paint)" end="Free" />
       <span className="cx-label">Photos</span>
       <div className="cx-photos">

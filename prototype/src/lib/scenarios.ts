@@ -39,10 +39,10 @@ function requestsOpen(): State {
     { type: "SET_CLOCK", day: "Tue 9 Feb", minutes: 8 * 60 }, { type: "OPEN_REQUESTS" });
   s = run(s, { type: "SET_CLOCK", day: "Wed 10 Feb", minutes: 19 * 60 + 12 });
   s = submit(s, "karoo-kombuis", { preferredSlotId: "tue-0930", cp: crew("Kombuis crew", "kombuis@example.com", "+27 00 000 0011") },
-    { "KK-1": { priority: "Kitchen or infrastructure" }, "KK-2": { priority: "Kitchen or infrastructure" } }, "paid");
+    { "KK-1": { priority: "Tent / shade setup" }, "KK-2": { priority: "Tent / shade setup" } }, "paid");
   s = run(s, { type: "SET_CLOCK", day: "Fri 12 Feb", minutes: 8 * 60 + 40 });
   s = submit(s, "long-drop-inn", { preferredSlotId: "tue-0930", split: true, perContainerSlot: { "LDI-1": "tue-0930", "LDI-2": "tue-1100" }, cp: crew("Long Drop crew", "longdrop@example.com", "+27 00 000 0013") },
-    { "LDI-1": { priority: "Kitchen or infrastructure" }, "LDI-2": { priority: "Theme camp core" } }, "later");
+    { "LDI-1": { priority: "Tent / shade setup" }, "LDI-2": { priority: "Site access" } }, "later");
   s = run(s, { type: "SET_CLOCK", day: "Mon 15 Feb", minutes: 11 * 60 },
     { type: "FLAG_LINE", code: "LDI-2", reason: "Missing or unclear photos", note: "The side photo doesn't show the code.", notify: true },
     { type: "SET_CLOCK", day: "Tue 2 Mar", minutes: 10 * 60 });
@@ -53,7 +53,7 @@ function assignment(): State {
   let s = requestsOpen();
   s = run(s, { type: "SET_CLOCK", day: "Tue 2 Mar", minutes: 10 * 60 + 20 }, { type: "CONFIRM_YEAR", campId: "camp-404", codes: ["FOF-1", "FOF-2"] });
   s = submit(s, "camp-404", { preferredSlotId: "tue-0930", cp: { name: PEOPLE.ren.name, email: PEOPLE.ren.email, phone: PEOPLE.ren.phone, self: false, account: "active" } },
-    { "FOF-1": { priority: "Kitchen or infrastructure" }, "FOF-2": { priority: "Kitchen or infrastructure" } }, "later");
+    { "FOF-1": { priority: "Perishables" }, "FOF-2": { priority: "Perishables" } }, "later");
   return run(s, { type: "SET_CLOCK", day: "Fri 12 Mar", minutes: 17 * 60 }, { type: "CLOSE_REQUESTS" }, { type: "SET_CLOCK", day: "Mon 15 Mar", minutes: 9 * 60 });
 }
 
@@ -64,8 +64,8 @@ function offered(): State {
 }
 
 function buildWeek(): State {
-  let s = run(offered(), { type: "SET_CLOCK", day: "Tue 16 Mar", minutes: 9 * 60 + 30 }, { type: "ACCEPT_OFFER", ref: "FOF-27-1" },
-    { type: "SET_CLOCK", day: "Mon 22 Mar", minutes: 12 * 60 }, { type: "PAY_REQUEST", ref: "FOF-27-1" },
+  let s = run(offered(), { type: "SET_CLOCK", day: "Tue 16 Mar", minutes: 9 * 60 + 30 }, { type: "ACCEPT_OFFER", ref: "FOF-CT-2027" },
+    { type: "SET_CLOCK", day: "Mon 22 Mar", minutes: 12 * 60 }, { type: "PAY_REQUEST", ref: "FOF-CT-2027" },
     { type: "SET_CLOCK", day: "Fri 23 Apr", minutes: 12 * 60 }, { type: "START_OPERATIONS" });
   // Staging run on Saturday: Dani's Yard to Quagga, with the driver's phone online at the yard.
   s = run(s, { type: "SET_CLOCK", day: "Sat 24 Apr", minutes: 7 * 60 + 30 }, { type: "DEVICE_ONLINE", device: "driver", online: true });
@@ -76,11 +76,10 @@ function buildWeek(): State {
   }
   // Ren saves the delivery on Sunday evening, with signal.
   s = run(s, { type: "SET_CLOCK", day: "Sun 25 Apr", minutes: 18 * 60 + 30 }, { type: "DEVICE_ONLINE", device: "cp", online: true }, { type: "DEVICE_SAVE", device: "cp" },
-    { type: "DEVICE_ONLINE", device: "lead", online: true }, { type: "DEVICE_SAVE", device: "lead" },
     { type: "SET_CLOCK", day: "Tue 27 Apr", minutes: 7 * 60 + 10 }, { type: "DEVICE_ONLINE", device: "driver", online: true },
     { type: "SET_CLOCK", day: "Tue 27 Apr", minutes: 7 * 60 + 20 }, { type: "MARK_READY_BY_HAND", campId: "karoo-kombuis" },
     { type: "SET_CLOCK", day: "Tue 27 Apr", minutes: 7 * 60 + 30 },
-    { type: "DEVICE_ONLINE", device: "cp", online: false }, { type: "DEVICE_ONLINE", device: "lead", online: false });
+    { type: "DEVICE_ONLINE", device: "cp", online: false });
   // The Kombuis crew sent their ready signal from the wifi box: not by hand.
   s.ready["karoo-kombuis"] = { at: "Tue 27 Apr, 07:20", syncedAt: "Tue 27 Apr, 07:20" };
   s.log = s.log.filter((l) => !l.what.startsWith("Marked Karoo"));
@@ -99,8 +98,7 @@ function postEvent(): State {
         { type: "DRIVER_STAGE", runId: r.id, code, stage: "delivered", proof: { photo: true, signature: true, signedBy: "Camp crew" } });
     }
   }
-  s = run(s, { type: "SET_CLOCK", day: "Sun 2 May", minutes: 12 * 60 }, { type: "END_EVENT" }, { type: "SET_CLOCK", day: "Mon 3 May", minutes: 9 * 60 },
-    { type: "DEVICE_ONLINE", device: "lead", online: false });
+  s = run(s, { type: "SET_CLOCK", day: "Sun 2 May", minutes: 12 * 60 }, { type: "END_EVENT" }, { type: "SET_CLOCK", day: "Mon 3 May", minutes: 9 * 60 });
   return s;
 }
 

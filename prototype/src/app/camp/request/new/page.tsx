@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import { activeCamp, PriceTable } from "@/components/camp.tsx";
 import { PhoneApp } from "@/components/frames.tsx";
-import { Alt, Banner, Btn, Choice, Code, Empty, Field, KV, Q, QBox, Radio, Select, Steps, TextLink } from "@/components/ui.tsx";
+import { Alt, Banner, Btn, Choice, Code, Empty, Field, KV, Q, QBox, Radio, RadioGroup, Select, Steps, TextLink } from "@/components/ui.tsx";
 import { rand, STORAGE_NAMES } from "@/lib/format.ts";
-import { campRequests, getContainer, getSlot, requestFor, slotLabel } from "@/lib/model.ts";
+import { campRequests, defaultPostStorage, getContainer, getSlot, requestFor, slotLabel } from "@/lib/model.ts";
+import { requestRefFor } from "@/lib/reducer.ts";
 import { cardFee, linePrice, STORAGE_YEAR } from "@/lib/price.ts";
 import { DAYS, PEOPLE, PRIORITY_REASONS, REQUIRED_PHOTOS } from "@/lib/seed.ts";
 import { useGo, useStore } from "@/lib/store.tsx";
@@ -37,9 +38,9 @@ export default function Wizard() {
   const back = d.step === 1 ? "/camp" : undefined;
   const containers = d.codes.map((c) => getContainer(state, c)!).filter(Boolean);
   const gateway = state.edition.paymentMode === "gateway";
-  const total = containers.reduce((sum, c) => sum + linePrice(c.size, c.storage, d.details[c.code]?.postStorage ?? c.storage).total, 0);
+  const total = containers.reduce((sum, c) => sum + linePrice(c.size, c.storage, d.details[c.code]?.postStorage ?? defaultPostStorage(c)).total, 0);
   const fee = gateway ? cardFee(total) : 0;
-  const ref = `${(d.codes[0] ?? "X").split("-")[0]}-27-${state.requests.filter((r) => r.campId === camp.id).length + 1}`;
+  const ref = requestRefFor(state, camp.id, d.codes[0] ?? "X");
 
   const frame = (body: React.ReactNode) => (
     <PhoneApp title="Request transport" back={back}>
@@ -56,7 +57,7 @@ export default function Wizard() {
     const toggle = (code: string) => {
       const codes = d.codes.includes(code) ? d.codes.filter((x) => x !== code) : [...d.codes, code];
       const c = getContainer(state, code)!;
-      set({ codes, details: { ...d.details, [code]: d.details[code] ?? { postStorage: c.storage, priority: "", contents: c.contents } } });
+      set({ codes, details: { ...d.details, [code]: d.details[code] ?? { postStorage: defaultPostStorage(c), priority: "", contents: c.contents } } });
     };
     return frame(<>
       <h2>Which containers?</h2>
@@ -70,7 +71,7 @@ export default function Wizard() {
   /* ----- 2: details, one container at a time ----- */
   if (d.step === 2) {
     const c = containers[d.detailIndex];
-    const det = d.details[c.code] ?? { postStorage: c.storage, priority: "", contents: c.contents };
+    const det = d.details[c.code] ?? { postStorage: defaultPostStorage(c), priority: "", contents: c.contents };
     const upd = (patch: Partial<typeof det>) => set({ details: { ...d.details, [c.code]: { ...det, ...patch } } });
     const missing = REQUIRED_PHOTOS.filter((p) => !c.photos[p]);
     const needsContents = state.edition.contentsRequired && !det.contents.trim();
@@ -82,13 +83,16 @@ export default function Wizard() {
       {missing.length ? <Banner tone="danger" title={`Add the ${missing.join(" and ").toLowerCase()} photo first`} icon="alert"><TextLink href={`/camp/container/edit?code=${c.code}`}>Add photos</TextLink></Banner> : null}
       <Banner title="Journey" icon="truck">{c.storage === "quagga" ? "Quaggafontein → your ERF at your slot" : `${STORAGE_NAMES[c.storage]} → Quaggafontein (arranged by AB) → your ERF at your slot`}</Banner>
       <span className="cx-label">After the event, store it at</span>
+      <RadioGroup label="After the event, store it at">
       {c.goodStanding ? <Radio label="Quaggafontein" end="Free" selected={det.postStorage === "quagga"} onToggle={() => upd({ postStorage: "quagga" })} /> : null}
       {opts.map((o) => (
-        <Radio key={o} label={STORAGE_NAMES[o]} end={o === "capetown" ? "Not charged" : `${rand(STORAGE_YEAR[o][c.size])} / yr`} selected={det.postStorage === o} onToggle={() => upd({ postStorage: o })} />
+        <Radio key={o} label={STORAGE_NAMES[o]} end={o === "capetown" ? "Not charged" : `${rand(STORAGE_YEAR[o][c.size])} / yr`} selected={det.postStorage === o} onToggle={() => upd({ postStorage: o })} tag={o === "capetown" ? <Q code="Q15" text="to confirm" /> : undefined} />
       ))}
+      </RadioGroup>
       {!c.goodStanding ? <Choice locked label="Quaggafontein" sub="Needs good standing" end="Free" /> : null}
       <Select label="Priority reason" value={det.priority} onChange={(v) => upd({ priority: v })} hint="Helps AB decide who gets which slot."
         options={[{ value: "", label: "Choose one" }, ...PRIORITY_REASONS.map((p) => ({ value: p.label, label: p.label }))]} />
+      <p className="cx-hint"><Q code="P" text="proposed list" /> The reasons and their weights are the pack&apos;s proposal, not yet agreed.</p>
       <QBox code="Q12">
         <Field label="What's in it?" multiline value={det.contents} onChange={(v) => upd({ contents: v })} error={needsContents ? "Required this year." : undefined}
           hint={<>Prefilled from last year. {state.edition.contentsRequired ? "Required: AB uses it for safety, inspections and insurance." : "Optional this year."}</>} />
@@ -102,6 +106,7 @@ export default function Wizard() {
     const pick = (id: string) => set({ preferredSlotId: id, anySlot: false });
     return frame(<>
       <Banner title="This is a preference, not a booking" icon="info">AB assigns final slots after {state.edition.deadline}, based on all requests.</Banner>
+      <RadioGroup label="Preferred slot">
       {DAYS.map((day, i) => (
         <div key={day} className="cx-stack">
           <p className="sec">{day} {i === 0 ? <Q code="Q10" text="example dates" /> : null}</p>
@@ -111,6 +116,7 @@ export default function Wizard() {
         </div>
       ))}
       <Radio label="Any slot works for us" tag={<Q code="P" />} sub="Gives AB more room to fit you in" selected={d.anySlot} onToggle={() => set({ anySlot: true, preferredSlotId: null, split: false })} />
+      </RadioGroup>
       {containers.length > 1 && !d.anySlot ? (
         <QBox code="Q7">
           <Choice label="Put our containers on different slots" sub="For example the kitchen at 09:30 and the workshop later in the day" selected={d.split} onToggle={() => set({ split: !d.split })} />
@@ -137,8 +143,10 @@ export default function Wizard() {
         <p className="cx-hint" style={{ marginTop: 6 }}>{camp.erf ? "From your camp's placement. AB changes this, not you." : "AB will add this before build week. Your request can still go in."}</p>
       </div>
       <h2>Who meets the truck?</h2>
+      <RadioGroup label="Who meets the truck">
       <Radio label="I'll be the collection person" selected={cp.self} onToggle={() => setCp({ self: true })} />
       <Radio label="Someone else" selected={!cp.self} onToggle={() => setCp({ self: false })} />
+      </RadioGroup>
       {!cp.self ? <>
         <Field label="Email" value={cp.email} onChange={(v) => setCp({ email: v })} type="email" inputMode="email" placeholder={PEOPLE.ren.email} />
         <Field label="Name" value={cp.name} onChange={(v) => setCp({ name: v })} placeholder={PEOPLE.ren.name} />
@@ -165,7 +173,7 @@ export default function Wizard() {
       </div>
       <div className="cx-card">
         <div className="cx-spread"><b>Price</b><Q code="Q13" text="2026 figures" /></div>
-        <PriceTable gateway={false} lines={containers.map((c) => ({ code: c.code, name: c.name, size: c.size, from: c.storage, to: d.details[c.code]?.postStorage ?? c.storage }))} />
+        <PriceTable gateway={false} lines={containers.map((c) => ({ code: c.code, name: c.name, size: c.size, from: c.storage, to: d.details[c.code]?.postStorage ?? defaultPostStorage(c) }))} />
         <p className="cx-hint">Prices are fixed when you submit.</p>
       </div>
       <QBox code="Q17">
@@ -205,7 +213,7 @@ export default function Wizard() {
       <div className="cx-card">
         <table className="cx-price"><tbody>
           <tr><td>Transport and storage</td><td>{rand(total)}</td></tr>
-          <tr><td>Card fee 3.4% <Q code="Q13" text="if passed on" /></td><td>{rand(fee)}</td></tr>
+          <tr><td>Card fee 3.4% <Q code="Q1" text="if passed on" /></td><td>{rand(fee)}</td></tr>
           <tr className="total"><td>Total</td><td>{rand(total + fee)}</td></tr>
         </tbody></table>
       </div>

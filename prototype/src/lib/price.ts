@@ -1,13 +1,15 @@
-/* Price rules from docs/requirements/scope/02-domain-model.md and the worked example.
-   Every figure is a 2026 figure (open question Q13). Amounts are in cents. */
+/* Price rules from docs/requirements/scope/02-data-model.md §Pricing rules and its worked example.
+   Every figure is a 2026 figure from scope/migration/base44-schema.md §Pricing (open question Q13).
+   Amounts are in cents. */
 
 import type { Size, StorageId } from "./types.ts";
 
-/** One transport leg between a storage location and the event, by size. Same price each direction. */
+/** One transport leg between a storage location and the event, by size. The 2026 list has the same price
+    each direction: "[yard] → Quaggafontein" to the event, "Event Site → [yard]" back. */
 export const LEG: Record<StorageId, Record<Size, number>> = {
-  quagga: { 6: 300_000, 12: 600_000 },
-  danis: { 6: 350_000, 12: 700_000 },
-  capetown: { 6: 450_000, 12: 900_000 },
+  quagga: { 6: 300_000, 12: 400_000 },
+  danis: { 6: 400_000, 12: 700_000 },
+  capetown: { 6: 1_600_000, 12: 2_000_000 },
 };
 
 /** Storage for the next year at the post-event location. Cape Town is the camp's own storage. */

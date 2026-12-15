@@ -52,7 +52,7 @@ two people at once. **Reset** in the bar starts the moment over, and **Night** s
 
 ## Run it
 
-You need Node 22 or later and pnpm 10.
+You need Node 22.6 or later and pnpm 10.
 
 ```bash
 cd prototype

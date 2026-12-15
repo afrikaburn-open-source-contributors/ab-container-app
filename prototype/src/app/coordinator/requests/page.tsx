@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MessageDialog, PayChip, RecordPaymentDialog, downloadCsv, prefLabel, routeLabel } from "@/components/coord.tsx";
 import { Console } from "@/components/frames.tsx";
-import { Banner, Btn, Cap, Card, Choice, Code, Dialog, Empty, Field, Q, Radio, Select, Stat, Table, Tag, TextLink } from "@/components/ui.tsx";
+import { Banner, Btn, Cap, Card, Choice, Code, Dialog, Empty, Field, Q, Radio, RadioGroup, Select, Stat, Table, Tag, TextLink } from "@/components/ui.tsx";
 import { rand } from "@/lib/format.ts";
 import { allLines, demandUnits, isPaid, paidNet, priorityWeight } from "@/lib/model.ts";
 import { DAYS, REQUIRED_PHOTOS } from "@/lib/seed.ts";
@@ -54,7 +54,7 @@ export default function Requests() {
     dialog = (
       <Dialog title={`Flag ${flagLine.line.code} (${flagLine.camp.name})`} onClose={() => setFlagging(null)}
         actions={<><Btn variant="ghost" onClick={() => setFlagging(null)}>Cancel</Btn><Btn variant="secondary" onClick={() => done(false)}>Flag internally</Btn><Btn onClick={() => done(true)}>Flag and notify camp</Btn></>}>
-        {FLAG_REASONS.map((r) => <Radio key={r} label={r} selected={reason === r} onToggle={() => setReason(r)} />)}
+        <RadioGroup label="Reason">{FLAG_REASONS.map((r) => <Radio key={r} label={r} selected={reason === r} onToggle={() => setReason(r)} />)}</RadioGroup>
         <Field label="Note" value={note} onChange={setNote} placeholder="The side photo doesn't show the code" />
       </Dialog>
     );

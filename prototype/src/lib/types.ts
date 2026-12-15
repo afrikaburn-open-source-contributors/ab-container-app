@@ -186,6 +186,8 @@ export interface Run {
   window: string;
   driverId: string;
   slotId?: string;
+  /** Delivery runs: the convoy that drives it. A run never carries more than CONVOY_UNITS. */
+  convoy?: string;
   codes: string[];
   destination?: StorageId;
   /** When this driver last synced at the gate, as the server saw it. */

@@ -8,7 +8,7 @@ import { cardFee, linePrice } from "@/lib/price.ts";
 import { campStatus, getCamp, requestFor } from "@/lib/model.ts";
 import { PEOPLE } from "@/lib/seed.ts";
 import type { Container, Stage, State, StorageId } from "@/lib/types.ts";
-import { Card, Chip, Code, RouteStrip } from "./ui.tsx";
+import { Card, Chip, Code, Q, RouteStrip } from "./ui.tsx";
 
 /** Alice's projects: the ones she leads or helps with. */
 export function myCamps(s: State) {
@@ -80,7 +80,7 @@ export function PriceTable({ lines, gateway }: { lines: { code: string; name: st
     <table className="cx-price">
       <tbody>
         {rows}
-        {gateway ? <tr><td>Card fee 3.4%</td><td>{rand(fee)}</td></tr> : null}
+        {gateway ? <tr><td>Card fee 3.4% <Q code="Q1" text="if passed on" /></td><td>{rand(fee)}</td></tr> : null}
         <tr className="total"><td>Total</td><td>{rand(total + fee)}</td></tr>
       </tbody>
     </table>

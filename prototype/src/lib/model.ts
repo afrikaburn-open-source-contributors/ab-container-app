@@ -2,11 +2,21 @@
    from docs/requirements/scope/03-status-rules.md. */
 
 import { STORAGE_SHORT } from "./format.ts";
+import { PRIORITY_REASONS } from "./seed.ts";
 import type {
-  Camp, Container, Line, PaymentStatus, Phase, Size, Slot, Stage, State, TransportRequest,
+  Camp, Container, Line, PaymentStatus, Phase, Size, Slot, Stage, State, StorageId, TransportRequest,
 } from "./types.ts";
 
 export const units = (size: Size): number => (size === 12 ? 2 : 1);
+
+/** Where a container goes after the event unless the camp picks another place. Only a container in good
+    standing may stay at Quagga (decision 016), so the rest default to Dani's Yard. */
+export const defaultPostStorage = (c: { storage: StorageId; goodStanding: boolean }): StorageId =>
+  c.storage === "quagga" && !c.goodStanding ? "danis" : c.storage;
+
+/** The post-event place a request may keep: Quagga only for a container in good standing. */
+export const allowedPostStorage = (c: { storage: StorageId; goodStanding: boolean }, wanted: StorageId): StorageId =>
+  wanted === "quagga" && !c.goodStanding ? "danis" : wanted;
 
 export const PHASES: { id: Phase; label: string }[] = [
   { id: "setup", label: "Setup" },
@@ -81,9 +91,12 @@ export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
   refunded: "Refunded",
 };
 
+/** Paid in full (decision 009). A part refund keeps a request paid only if it was paid in full first, for
+    example money back for one cancelled container; a refund on a part payment doesn't make it paid. */
 export const isPaid = (req: TransportRequest): boolean => {
   const st = paymentStatus(req);
-  return st === "paid" || st === "part_refunded";
+  const paid = req.payments.filter((p) => p.kind === "payment").reduce((a, p) => a + p.amount, 0);
+  return st === "paid" || (st === "part_refunded" && paid >= payable(req));
 };
 
 export type Tone = "success" | "warning" | "danger" | "info" | "outline" | "";
@@ -205,7 +218,7 @@ export function allLines(s: State): { req: TransportRequest; line: Line; c: Cont
 }
 
 export const priorityWeight = (reason: string): number =>
-  reason.startsWith("Kitchen") ? 3 : reason.startsWith("Theme") ? 2 : 1;
+  PRIORITY_REASONS.find((p) => p.label === reason)?.weight ?? 1;
 
 export function weekMinutes(slot: Slot, days: string[]): number {
   const [h, m] = slot.start.split(":").map(Number);

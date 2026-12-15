@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { myCamps } from "@/components/camp.tsx";
 import { PhoneApp } from "@/components/frames.tsx";
-import { Banner, Chip, Radio, TextLink } from "@/components/ui.tsx";
+import { Banner, Chip, Radio, RadioGroup, TextLink } from "@/components/ui.tsx";
 import { plural } from "@/lib/format.ts";
 import { PEOPLE } from "@/lib/seed.ts";
 import { useGo, useParam, useStore } from "@/lib/store.tsx";
@@ -25,6 +25,7 @@ export default function Projects() {
   return (
     <PhoneApp title="Your projects" back="/camp" camp={false}>
       <p className="muted">You&apos;re a lead or contact for {plural(camps.length, "project")}.</p>
+      <RadioGroup label="Your projects">
       {camps.map((c) => {
         const n = state.containers.filter((x) => x.campId === c.id && !x.archived).length;
         return (
@@ -34,6 +35,7 @@ export default function Projects() {
             onToggle={() => { dispatch({ type: "SET_ACTIVE_CAMP", campId: c.id }); go("/camp"); }} />
         );
       })}
+      </RadioGroup>
       {toClaim.length ? (
         <Banner title="Containers from 2026 to claim" icon="mail">
           {toClaim.map((c) => c.name).join(", ")}. <TextLink href="/camp/claim/email">Open the claim email</TextLink>

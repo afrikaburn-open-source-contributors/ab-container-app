@@ -47,7 +47,7 @@ export function DemoBar() {
       <header className="demo-bar">
         <Link href="/" className="demo-brand"><span className="cx-emblem t-light">AB</span><span><b>Containers</b><small>Clickable demo, not the real app</small></span></Link>
         <nav className="demo-roles" aria-label="Who you are">
-          {ROLE_LINKS.map(([id, label, href]) => <Link key={id} href={href} aria-current={role === id}>{label}</Link>)}
+          {ROLE_LINKS.map(([id, label, href]) => <Link key={id} href={href} aria-current={role === id ? "page" : undefined}>{label}</Link>)}
         </nav>
         <div className="demo-moment">
           <label htmlFor="moment">Moment</label>

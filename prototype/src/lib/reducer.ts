@@ -4,13 +4,13 @@
 
 import { hhmm, rand, stamp, STORAGE_NAMES, STORAGE_SHORT } from "./format.ts";
 import {
-  getCamp, getContainer, getRequest, getSlot, isPaid, leadEmails, payable, paymentStatus, priorityWeight,
+  allowedPostStorage, defaultPostStorage, getCamp, getContainer, getRequest, getSlot, isPaid, leadEmails, payable, paymentStatus, priorityWeight,
   requestFor, slotLabel, slotShort, units, usedUnits, weekMinutes,
 } from "./model.ts";
 import { cardFee, linePrice } from "./price.ts";
 import { DAYS, PEOPLE } from "./seed.ts";
 import type {
-  ChangeRequest, CollectionPerson, DeviceId, Issue, Line, PaymentMode, Proof, QueuedAction, Size, Stage,
+  ChangeRequest, CollectionPerson, DeviceId, Issue, Line, PaymentMode, Proof, QueuedAction, Size, Slot, Stage,
   State, StorageId, TransportRequest, WizardDraft,
 } from "./types.ts";
 
@@ -87,8 +87,24 @@ export type Action =
 
 const now = (s: State): string => stamp(s.clock);
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** "Tue 27 Apr" → "Wed 28 Apr", in the edition's year. A label it can't read stays as it is. */
+export function nextDay(day: string, year: number): string {
+  const m = /^\w{3} (\d{1,2}) (\w{3})$/.exec(day);
+  const month = m ? MONTHS.indexOf(m[2]) : -1;
+  if (!m || month < 0) return day;
+  const d = new Date(Date.UTC(year, month, Number(m[1]) + 1));
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
 function tick(s: State, minutes: number): void {
   s.clock.minutes += minutes;
+  while (s.clock.minutes >= 24 * 60) {
+    s.clock.minutes -= 24 * 60;
+    s.clock.day = nextDay(s.clock.day, s.edition.year);
+  }
 }
 
 function log(s: State, who: string, what: string): void {
@@ -109,10 +125,11 @@ function findLine(s: State, code: string): { req: TransportRequest; line: Line }
   return requestFor(s, code);
 }
 
-function requestRefFor(s: State, campId: string, firstCode: string): string {
+/** 02-data-model.md §TransportRequest: `<CAMP PREFIX>-CT-<year>`, with -2, -3 for extra requests. */
+export function requestRefFor(s: State, campId: string, firstCode: string): string {
   const prefix = firstCode.split("-")[0];
   const n = s.requests.filter((r) => r.campId === campId).length + 1;
-  return `${prefix}-27-${n}`;
+  return `${prefix}-CT-${s.edition.year}${n > 1 ? `-${n}` : ""}`;
 }
 
 function issue(s: State, partial: Omit<Issue, "id">): void {
@@ -229,8 +246,11 @@ function fromDevice(s: State, device: DeviceId, a: QueuedAction): void {
 /* ---------- auto-assign (05 §5.4) ---------- */
 
 function autoAssign(s: State): void {
-  const candidates: { req: TransportRequest; line: Line; size: Size }[] = [];
+  // 1. Gather each request's lines that auto-assign may place. Pinned and held lines keep their place and
+  //    use up capacity first (rule 2).
+  const groups: { req: TransportRequest; items: { line: Line; size: Size }[] }[] = [];
   for (const req of s.requests) {
+    const items: { line: Line; size: Size }[] = [];
     for (const line of req.lines) {
       if (line.slotState === "cancelled" || line.slotState === "draft") continue;
       if (line.pinned || line.held) continue;
@@ -239,44 +259,62 @@ function autoAssign(s: State): void {
       line.slotId = null;
       line.slotState = "requested";
       line.moved = false;
-      candidates.push({ req, line, size: c.size });
+      items.push({ line, size: c.size });
     }
+    if (items.length) groups.push({ req, items });
   }
-  // Highest priority first, then paid before unpaid, then earliest submitted. Same input, same result.
-  candidates.sort((a, b) =>
-    priorityWeight(b.line.priority) - priorityWeight(a.line.priority) ||
+  // Rule 1 and 4: highest weight first; "any slot" requests after the others of the same weight; then paid
+  // before unpaid, earliest submitted, and the reference. Same input, same result.
+  const weight = (req: TransportRequest) => Math.max(0, ...req.lines.map((l) => priorityWeight(l.priority)));
+  groups.sort((a, b) =>
+    weight(b.req) - weight(a.req) ||
+    Number(a.req.anySlot) - Number(b.req.anySlot) ||
     Number(isPaid(b.req)) - Number(isPaid(a.req)) ||
     a.req.submittedOrder - b.req.submittedOrder ||
-    a.line.code.localeCompare(b.line.code),
+    a.req.ref.localeCompare(b.req.ref),
   );
   const order = [...s.slots].sort((a, b) => weekMinutes(a, DAYS) - weekMinutes(b, DAYS));
-  for (const { req, line, size } of candidates) {
-    const need = units(size);
-    const free = (id: string) => getSlot(s, id)!.capacity - usedUnits(s, id) >= need;
-    let chosen: string | null = null;
-    if (req.anySlot || !line.preferredSlotId) {
-      // Any slot: the one with the most room, earliest on a tie.
-      let best = -1;
-      for (const slot of order) {
-        const room = slot.capacity - usedUnits(s, slot.id);
-        if (room >= need && room > best) { best = room; chosen = slot.id; }
-      }
-    } else if (free(line.preferredSlotId)) {
-      chosen = line.preferredSlotId;
-    } else {
-      const pref = getSlot(s, line.preferredSlotId)!;
-      const target = weekMinutes(pref, DAYS);
-      const nearest = order
-        .filter((x) => x.id !== pref.id && free(x.id))
-        .sort((a, b) => Math.abs(weekMinutes(a, DAYS) - target) - Math.abs(weekMinutes(b, DAYS) - target) || weekMinutes(a, DAYS) - weekMinutes(b, DAYS))[0];
-      chosen = nearest?.id ?? null;
+  const room = (id: string) => getSlot(s, id)!.capacity - usedUnits(s, id);
+  const place = (req: TransportRequest, line: Line, slotId: string) => {
+    line.slotId = slotId;
+    line.slotState = "proposed";
+    line.moved = !req.anySlot && slotId !== line.preferredSlotId;
+  };
+
+  // Rule 3: place each request with all its containers together. A request split on purpose (decision 013)
+  // asks for more than one slot, so each preferred slot's containers are kept together.
+  for (const { req, items } of groups) {
+    const byPref = new Map<string, { line: Line; size: Size }[]>();
+    for (const it of items) {
+      const key = req.anySlot ? "" : it.line.preferredSlotId ?? "";
+      byPref.set(key, [...(byPref.get(key) ?? []), it]);
     }
-    if (chosen) {
-      line.slotId = chosen;
-      line.slotState = "proposed";
-      line.moved = !req.anySlot && chosen !== line.preferredSlotId;
-    } else {
-      line.slotState = "unassigned";
+    for (const [pref, set] of byPref) {
+      const need = set.reduce((n, it) => n + units(it.size), 0);
+      let ranked: Slot[];
+      if (!pref) {
+        // Any slot: the slot with the most free capacity, earliest on a tie.
+        ranked = [...order].sort((a, b) => room(b.id) - room(a.id) || weekMinutes(a, DAYS) - weekMinutes(b, DAYS));
+      } else {
+        // The preferred slot, then the nearest by time, preferring the same day.
+        const p = getSlot(s, pref)!;
+        const t = weekMinutes(p, DAYS);
+        ranked = [p, ...order.filter((x) => x.id !== p.id).sort((a, b) =>
+          Number(a.day !== p.day) - Number(b.day !== p.day) ||
+          Math.abs(weekMinutes(a, DAYS) - t) - Math.abs(weekMinutes(b, DAYS) - t) ||
+          weekMinutes(a, DAYS) - weekMinutes(b, DAYS))];
+      }
+      const whole = ranked.find((x) => room(x.id) >= need);
+      if (whole) {
+        for (const it of set) place(req, it.line, whole.id);
+        continue;
+      }
+      // No slot takes them all: split, filling the preferred slot first, then the nearest. Rule 6: never over.
+      for (const it of set) {
+        const fit = ranked.find((x) => room(x.id) >= units(it.size));
+        if (fit) place(req, it.line, fit.id);
+        else it.line.slotState = "unassigned";
+      }
     }
   }
 }
@@ -300,10 +338,60 @@ function buildRuns(s: State): void {
     const codes = lines.filter(({ req, line }) => line.slotId === slot.id && isPaid(req)).map(({ line }) => line.code);
     if (codes.length) bySlot.set(slot.id, codes);
   }
-  for (const [slotIdKey, codes] of bySlot) {
-    const slot = getSlot(s, slotIdKey)!;
-    s.runs.push({ id: `del-${slot.id}`, kind: "delivery", label: "Delivery · Convoy 1", date: slot.day, window: `${slot.start}–${slot.end}`, driverId: "jabu", slotId: slot.id, codes });
+  for (const [slotIdKey, codes] of bySlot) packSlot(s, slotIdKey, codes);
+}
+
+/** Each convoy carries 4 units per slot (seed.ts). 02-data-model.md §Capacity rules: never more. */
+export const CONVOY_UNITS = 4;
+const CONVOYS = [
+  { name: "Convoy 1", driverId: "jabu", suffix: "" },
+  { name: "Convoy 2", driverId: "convoy-2", suffix: "-2" },
+];
+
+const codeUnits = (s: State, code: string): number => units(getContainer(s, code)?.size ?? 6);
+const runLoad = (s: State, codes: string[]): number => codes.reduce((n, c) => n + codeUnits(s, c), 0);
+
+function deliveryRun(s: State, slotId: string, convoy: (typeof CONVOYS)[number], codes: string[]) {
+  const slot = getSlot(s, slotId)!;
+  return {
+    id: `del-${slot.id}${convoy.suffix}`, kind: "delivery" as const, label: `Delivery · ${convoy.name}`, convoy: convoy.name,
+    date: slot.day, window: `${slot.start}–${slot.end}`, driverId: convoy.driverId, slotId: slot.id, codes,
+  };
+}
+
+/** Lays a slot's containers out over the convoys, biggest first, so no run goes over a convoy's units. */
+function packSlot(s: State, slotId: string, codes: string[]): void {
+  const keep = new Map(s.runs.filter((r) => r.kind === "delivery" && r.slotId === slotId).map((r) => [r.convoy ?? "Convoy 1", r]));
+  s.runs = s.runs.filter((r) => !(r.kind === "delivery" && r.slotId === slotId));
+  const bins = CONVOYS.map(() => [] as string[]);
+  const sorted = [...codes].sort((a, b) => codeUnits(s, b) - codeUnits(s, a) || codes.indexOf(a) - codes.indexOf(b));
+  for (const code of sorted) {
+    const i = bins.findIndex((b) => runLoad(s, b) + codeUnits(s, code) <= CONVOY_UNITS);
+    (i >= 0 ? bins[i] : bins[bins.length - 1]).push(code);
   }
+  CONVOYS.forEach((convoy, i) => {
+    if (!bins[i].length) return;
+    const was = keep.get(convoy.name);
+    s.runs.push({ ...deliveryRun(s, slotId, convoy, bins[i].sort((a, b) => codes.indexOf(a) - codes.indexOf(b))), lastSync: was?.lastSync });
+  });
+}
+
+/** Puts one container on its slot's delivery run, on the first convoy with room, repacking if needed. */
+function putOnRun(s: State, code: string, slotId: string): void {
+  const runs = s.runs.filter((r) => r.kind === "delivery" && r.slotId === slotId);
+  if (runs.some((r) => r.codes.includes(code))) return;
+  for (const convoy of CONVOYS) {
+    const run = runs.find((r) => (r.convoy ?? "Convoy 1") === convoy.name);
+    if (!run) { s.runs.push(deliveryRun(s, slotId, convoy, [code])); return; }
+    if (runLoad(s, run.codes) + codeUnits(s, code) <= CONVOY_UNITS) { run.codes.push(code); return; }
+  }
+  packSlot(s, slotId, [...runs.flatMap((r) => r.codes), code]);
+}
+
+/** Takes a container off every delivery run, and drops delivery runs left empty. */
+function takeOffRuns(s: State, code: string): void {
+  for (const r of s.runs) if (r.kind === "delivery") r.codes = r.codes.filter((x) => x !== code);
+  s.runs = s.runs.filter((r) => r.kind !== "delivery" || r.codes.length);
 }
 
 /** Unpaid lines join their slot's run once they're paid, during operations. */
@@ -311,13 +399,7 @@ function addToRunIfPaid(s: State, req: TransportRequest): void {
   if (s.phase !== "operations" || !isPaid(req)) return;
   for (const line of req.lines) {
     if (line.slotState !== "confirmed" || !line.slotId) continue;
-    const run = s.runs.find((r) => r.slotId === line.slotId);
-    const slot = getSlot(s, line.slotId)!;
-    if (run) {
-      if (!run.codes.includes(line.code)) run.codes.push(line.code);
-    } else {
-      s.runs.push({ id: `del-${slot.id}`, kind: "delivery", label: "Delivery · Convoy 1", date: slot.day, window: `${slot.start}–${slot.end}`, driverId: "jabu", slotId: slot.id, codes: [line.code] });
-    }
+    putOnRun(s, line.code, line.slotId);
   }
 }
 
@@ -415,7 +497,7 @@ export function reducer(prev: State, action: Action): State {
         campId: action.campId, step: 1, codes,
         details: Object.fromEntries(codes.map((code) => {
           const c = getContainer(s, code)!;
-          return [code, { postStorage: c.storage === "capetown" ? "capetown" : c.storage, priority: c.name === "Kitchen" ? "Kitchen or infrastructure" : "", contents: c.contents }];
+          return [code, { postStorage: defaultPostStorage(c), priority: c.name === "Kitchen" ? "Perishables" : "", contents: c.contents }];
         })),
         detailIndex: 0,
         preferredSlotId: null, anySlot: false, split: false, perContainerSlot: {},
@@ -438,8 +520,8 @@ export function reducer(prev: State, action: Action): State {
       const ref = requestRefFor(s, d.campId, d.codes[0]);
       const lines: Line[] = d.codes.map((code) => ({
         code,
-        postStorage: d.details[code]?.postStorage ?? getContainer(s, code)!.storage,
-        priority: d.details[code]?.priority || "Other",
+        postStorage: allowedPostStorage(getContainer(s, code)!, d.details[code]?.postStorage ?? defaultPostStorage(getContainer(s, code)!)),
+        priority: d.details[code]?.priority || "General",
         contents: d.details[code]?.contents ?? "",
         preferredSlotId: d.anySlot ? null : d.split ? d.perContainerSlot[code] ?? d.preferredSlotId : d.preferredSlotId,
         slotId: null,
@@ -487,13 +569,14 @@ export function reducer(prev: State, action: Action): State {
     case "WITHDRAW_REQUEST": {
       const req = getRequest(s, action.ref);
       if (!req || s.phase !== "requests_open" || paymentStatus(req) !== "unpaid") break;
-      for (const l of req.lines) l.slotState = "cancelled";
+      for (const l of req.lines) { l.slotState = "cancelled"; takeOffRuns(s, l.code); }
       break;
     }
     case "ACCEPT_OFFER": {
       const req = getRequest(s, action.ref);
       if (!req) break;
       for (const l of req.lines) if (l.slotState === "offered") l.slotState = "confirmed";
+      addToRunIfPaid(s, req);
       email(s, "N11", [...leads(s, req.campId), req.cp.email], `Your slot for ${req.ref} is confirmed`,
         req.lines.map((l) => `${l.code}: ${slotLabel(getSlot(s, l.slotId))}`).join(". ") + `. Drop-off at ERF ${getCamp(s, req.campId)?.erf ?? "to be placed"}.`);
       break;
@@ -665,6 +748,9 @@ export function reducer(prev: State, action: Action): State {
         }
         ch.status = action.decision === "offer" ? "offered" : "approved";
         if (action.decision === "offer") req.respondBy = s.edition.respondBy;
+        // The runs follow the decision: off the old run, and on the new one once confirmed and paid.
+        for (const l of live) takeOffRuns(s, l.code);
+        addToRunIfPaid(s, req);
       }
       email(s, "N15", leads(s, req.campId), `Your change request for ${req.ref}`,
         `${ch.status === "denied" ? "Denied" : ch.status === "offered" ? "AB offered another option" : "Approved"}. ${action.reason}`);
@@ -760,7 +846,7 @@ export function reducer(prev: State, action: Action): State {
       if (!found) break;
       const c = getContainer(s, action.code)!;
       if (usedUnits(s, action.slotId, action.code) + units(c.size) > getSlot(s, action.slotId)!.capacity) break;
-      for (const r of s.runs) r.codes = r.codes.filter((x) => x !== action.code);
+      takeOffRuns(s, action.code);
       found.line.slotId = action.slotId;
       found.line.slotState = "confirmed";
       addToRunIfPaid(s, found.req);
@@ -773,7 +859,7 @@ export function reducer(prev: State, action: Action): State {
       const need = affected.reduce((a, x) => a + units(getContainer(s, x.line.code)!.size), 0);
       if (usedUnits(s, action.toSlotId) + need > getSlot(s, action.toSlotId)!.capacity) break;
       for (const { line } of affected) {
-        for (const r of s.runs) r.codes = r.codes.filter((x) => x !== line.code);
+        takeOffRuns(s, line.code);
         line.slotId = action.toSlotId;
       }
       for (const req of new Set(affected.map((x) => x.req))) {
@@ -880,7 +966,9 @@ export function reducer(prev: State, action: Action): State {
       fromDevice(s, "driver", { id: s.seq++, kind: "issue", runId: action.runId, code: action.code, type: action.issue, note: action.note, backToQuagga: action.backToQuagga, deviceTime: "" });
       break;
     case "LEAD_PACKED":
-      fromDevice(s, "lead", { id: s.seq++, kind: "packed", code: action.code, locked: action.locked, deviceTime: "" });
+      // The camp lead's app is online only (OFFLINE-001), so this goes straight to the server.
+      tick(s, 4);
+      applyQueued(s, { id: s.seq++, kind: "packed", code: action.code, locked: action.locked, deviceTime: now(s) }, now(s));
       break;
   }
   return s;
