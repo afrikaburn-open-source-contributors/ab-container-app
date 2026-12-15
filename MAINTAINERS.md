@@ -26,8 +26,12 @@ the product owners' decisions, and build the app.
 
 ## Infrastructure custody
 
-Nothing is deployed yet. When it is, list here who can recover each account and secret.
-[`GOVERNANCE.md`](GOVERNANCE.md) requires at least two people for each.
+| Item | Who can recover it | Notes |
+| --- | --- | --- |
+| Clickable demo on GitHub Pages | Maintainers with admin on this repository | Built by `.github/workflows/pages.yml`; no secrets, no real data |
+
+The app itself is not deployed yet. When it is, list here who can recover each account and
+secret. [`GOVERNANCE.md`](GOVERNANCE.md) requires at least two people for each.
 
 ## Becoming a maintainer
 

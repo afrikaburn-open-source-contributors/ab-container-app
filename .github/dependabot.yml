@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # The only dependencies so far are the GitHub Actions the workflows use.
+  # The GitHub Actions the workflows use.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -11,3 +11,17 @@ updates:
       default-days: 2
     commit-message:
       prefix: "chore(repo)"
+
+  # The clickable demo's packages (ENG-003). The app itself has none yet.
+  - package-ecosystem: npm
+    directory: "/prototype"
+    schedule:
+      interval: weekly
+    # Same two days as minimumReleaseAge in prototype/pnpm-workspace.yaml.
+    cooldown:
+      default-days: 2
+    groups:
+      demo:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(prototype)"

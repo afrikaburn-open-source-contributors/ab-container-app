@@ -1,7 +1,7 @@
 <!--
 TITLE: Conventional Commits with a scope — see CONTRIBUTING.md.
     type(scope): imperative subject, lowercase, no full stop, <=72 chars
-Scopes: requirements · specs · eng · repo (+ code workspaces once they exist)
+Scopes: requirements · specs · eng · repo · prototype (+ code workspaces once they exist)
 Template: feature — new user-visible behaviour.
 Prove: it implements an APPROVED specification, and who is affected.
 Requirements: Implements only.

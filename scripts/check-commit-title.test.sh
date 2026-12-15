@@ -27,6 +27,7 @@ for loc in C en_US.UTF-8 en_ZA.UTF-8; do
   run pass "$loc" "chore: tidy whitespace"
   run pass "$loc" "ci(repo): pin the checkout action"
   run pass "$loc" "docs(specs): add the zone b slot rules"
+  run pass "$loc" "feat(prototype): add the coordinator day board"
   run pass "$loc" "$seventy_two"
   run fail "$loc" "$seventy_three"
 

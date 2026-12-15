@@ -21,7 +21,9 @@ This is a volunteer project: expect an acknowledgement in days rather than hours
 
 ## Never test against a live deployment
 
-There is no deployment yet. When there is, it will hold real people's data, and:
+There is no deployment of the app yet. The clickable demo on GitHub Pages holds no real
+data: it keeps made-up data in your own browser. When the app is deployed, it will hold
+real people's data, and:
 
 - never create accounts or any other records on it to test a theory;
 - never try to reach another person's data there, even to show that you can;

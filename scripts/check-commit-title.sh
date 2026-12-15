@@ -23,7 +23,7 @@ set -euo pipefail
 export LC_ALL=C
 
 TYPES="feat|fix|perf|refactor|test|docs|build|ci|chore|revert"
-SCOPES="requirements|specs|eng|repo"
+SCOPES="requirements|specs|eng|repo|prototype"
 MAX=72
 
 strict=0

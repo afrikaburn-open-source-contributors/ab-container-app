@@ -87,7 +87,7 @@ project runs it is not, and is flagged in review.
 ## Branch protection
 
 **Off, by maintainer decision on 2026-12-13.** It is too early: there is one maintainer
-and no code. Every change still goes through a pull request
+and no app code. Every change still goes through a pull request
 ([`CONTRIBUTING.md`](CONTRIBUTING.md) §Review), and CI still runs on every pull request; it
 just doesn't block a merge.
 
@@ -98,7 +98,8 @@ rules to administrators.
 
 ## Infrastructure and secret custody
 
-Nothing is deployed yet, so there is nothing to hold. When something is (hosting,
+Only the clickable demo is deployed, to GitHub Pages from this repository; it holds no
+secrets and no real data. When the app is deployed (hosting,
 database, email provider, domains, API keys), **at least two maintainers must be able to
 recover each item**, and who holds what is recorded in [`MAINTAINERS.md`](MAINTAINERS.md),
 never in code comments or chat.
