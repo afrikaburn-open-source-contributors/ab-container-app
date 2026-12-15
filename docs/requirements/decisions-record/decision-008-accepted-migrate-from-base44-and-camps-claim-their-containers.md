@@ -4,7 +4,7 @@ Recorded by: Fin, in the v1.0 scope pack (`DECISIONS.md`)
 Decided by: not named in the pack, which records it as decided
 Status: accepted
 Source: pack D6 ([`DECISIONS.md`](../scope/DECISIONS.md)), [`07-migration.md`](../scope/07-migration.md)
-Related: GOAL-005, SCOPE-006, YEAR-001, PRIV-006, PRIV-009, open questions Q14 and Q16
+Related: GOAL-005, SCOPE-006, YEAR-001, PRIV-006, PRIV-009, open question Q14, [decision 016](decision-016-accepted-good-standing-must-be-earned-and-kept-each-year.md)
 
 ## Context
 

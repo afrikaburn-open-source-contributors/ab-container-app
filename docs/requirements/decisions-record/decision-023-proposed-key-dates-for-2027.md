@@ -6,15 +6,15 @@ Status: proposed
 Source: pack Q10 ([`DECISIONS.md`](../scope/DECISIONS.md))
 Related: YEAR-001, YEAR-002, YEAR-003, YEAR-004, YEAR-005
 
-> **Proposed.** Graeme's answer asks for confirmation before it is settled. An
-> engineer takes it back to the product owners and records whether they accept, change
-> or reject it.
+> **Proposed.** Graeme marked this answer decided, but its event and build-week dates
+> conflict with its other dates, so it is held until they are confirmed. An engineer takes
+> it back to the product owners and records the answer.
 
 ## Context
 
 Open question Q10 asked for the 2027 event and build-week dates, when re-registration emails go out, when requests open, and the request deadline.
 
-## Decision (proposed)
+## Decision
 
 Re-registration emails go out on **2027-02-09**. Requests open on **2027-02-09**. The request deadline is **2027-04-12**.
 

@@ -12,7 +12,7 @@ Open question Q15 asked how Dani's Yard is spelled, whether Frans Wiese and ADC 
 
 ## Decision
 
-After the 2027 event a container can be stored at **Quaggafontein**, **Dani's Yard** or **Cape Town**. Projects arrange their own Cape Town storage. ADC Yard is the Cape Town location.
+After the 2027 event a container can be stored at **Quaggafontein**, **Dani's Yard** (spelled as in Graeme's answer) or **Cape Town**. Projects arrange their own storage in Cape Town.
 
 ## Alternatives considered
 
@@ -20,8 +20,9 @@ After the 2027 event a container can be stored at **Quaggafontein**, **Dani's Ya
 
 ## Consequences
 
-- YEAR-009 changes. Frans Wiese is not on the list.
+- YEAR-009 changes. Yards from 2026 that the answer doesn't name are not offered for 2027.
 
 ## Follow-up
 
+- Graeme's answer also calls ADC Yard "Cape Town". This record reads that as ADC Yard being in Cape Town, not as the only Cape Town option. To confirm.
 - Whether the app prices Cape Town storage, since projects arrange it themselves.

@@ -14,7 +14,7 @@ Related: SCOPE-007, SCOPE-010, CON-002, CON-003, [ENG-002](../../engineering-dec
 
 Open question Q8 asked where camps, their leads, the approved status and the ERF come from. [ENG-002](../../engineering-decisions/eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md) answered that from engineering: the Contributors App's login and camp data. Still open were what happens if that link isn't ready in time, whether it covers artworks and mutant vehicles, and when ERFs are known.
 
-## Decision (proposed)
+## Decision
 
 If the link to the Contributors App isn't ready in time, **the app waits for it**: no separate sign-up or spreadsheet import. The Contributors App holds **artworks and mutant vehicles** as well as theme camps. A project's **ERF is known once the theme camp wranglers finish placement**.
 

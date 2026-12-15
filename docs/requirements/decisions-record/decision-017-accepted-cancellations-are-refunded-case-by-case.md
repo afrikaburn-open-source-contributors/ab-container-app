@@ -16,7 +16,7 @@ A cancellation after paying is decided **case by case**, depending on how close 
 
 ## Alternatives considered
 
-- A fixed refund schedule. Not chosen.
+Not recorded.
 
 ## Consequences
 

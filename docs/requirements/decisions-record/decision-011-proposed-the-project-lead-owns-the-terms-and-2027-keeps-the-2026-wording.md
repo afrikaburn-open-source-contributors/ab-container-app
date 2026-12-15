@@ -1,10 +1,14 @@
 # Decision 011: The project lead owns the terms, and 2027 keeps the 2026 wording
 Date: 2026-12-14
 Recorded by: Beyers (maintainer)
-Decided by: Graeme (Container and Gas project lead), Tally form "Container App: product questions", answer 2.3, submitted 2026-12-14, marked "decided"
-Status: accepted
+Decided by: — (proposed; Graeme marked Tally form "Container App: product questions", answer 2.3, submitted 2026-12-14, as decided, but who "the Project Lead" is needs confirming)
+Status: proposed
 Source: pack Q17 ([`DECISIONS.md`](../scope/DECISIONS.md))
 Related: YEAR-004, [`04-camp-lead.md`](../scope/04-camp-lead.md) §4.6 step 5
+
+> **Proposed.** Graeme marked this answer decided, but it names the owner as "the Project
+> Lead", which needs confirming. An engineer takes it back to the product owners and
+> records whether they accept, change or reject it.
 
 ## Context
 

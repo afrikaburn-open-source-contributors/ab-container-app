@@ -10,6 +10,8 @@ Related: ACCESS-003, [decision 005](decision-005-accepted-the-collection-person-
 
 Knock-on effect K3 of [decision 005](decision-005-accepted-the-collection-person-has-an-account.md) asked what a collection person may see beyond their own delivery. The pack proposed a delivery-only view.
 
+Graeme answered this directly and didn't ask for it to be confirmed.
+
 ## Decision
 
 Graeme agreed: the collection person sees a **delivery-only view**.

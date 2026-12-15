@@ -12,7 +12,7 @@ Open question Q16 asked whether the 23 containers that went back to Quagga after
 
 ## Decision
 
-No container gets good standing on import. Every container **must qualify**: 2 active years and camo paint. Containers that don't qualify move to Dani's Yard after AfrikaBurn 2027 and pay rent there. **Projects register each year**, and a project that keeps its good standing keeps its place at Quagga.
+No container gets good standing on import. Every container **must qualify**: 2 active years and camo paint. Containers that don't qualify move to Dani's Yard after AfrikaBurn 2027 and pay rent there. **Projects register each year**, and a container that keeps its good standing keeps its place at Quagga.
 
 ## Alternatives considered
 
@@ -20,9 +20,11 @@ No container gets good standing on import. Every container **must qualify**: 2 a
 
 ## Consequences
 
-- YEAR-002 changes. The migration grants no good standing on import.
+- YEAR-001, YEAR-002 and YEAR-009 change. The migration grants no good standing on import, unlike the review step in [`07-migration.md`](../scope/07-migration.md) step 4.
+- In 2027 the containers already at Quagga stay there until after the event, then those that don't qualify move to Dani's Yard.
 
 ## Follow-up
 
+- Graeme's answer speaks of a project keeping good standing. The pack holds good standing per container ([`02-data-model.md`](../scope/02-data-model.md)), and this record keeps it per container. To confirm.
 - What counts as an active year, and how the paint is checked.
 - Who pays for the move to Dani's Yard: see Q5.

@@ -10,6 +10,8 @@ Related: YEAR-007, [`05-coordinator.md`](../scope/05-coordinator.md) §5.6
 
 Open question Q6 asked whether rescheduling a whole slot (weather, emergency) needs rules beyond "move and notify".
 
+Graeme answered this directly and didn't ask for it to be confirmed.
+
 ## Decision
 
 Graeme agreed to the proposal as written: the coordinator **moves the slot and the camps are notified**. No further rules.

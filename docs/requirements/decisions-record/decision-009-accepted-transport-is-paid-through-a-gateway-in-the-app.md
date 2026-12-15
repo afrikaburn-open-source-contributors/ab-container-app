@@ -12,7 +12,7 @@ Open question Q1 asked whether the app takes payment through a gateway, or only 
 
 ## Decision
 
-Camps pay for transport **through a payment gateway in the app**. The money goes into a designated bank account, held by a nonprofit company or one AfrikaBurn sets up. **A container is not delivered until its request is paid.**
+Camps pay for transport **through a payment gateway in the app**. **A container is not delivered until its request is paid.**
 
 ## Alternatives considered
 
@@ -27,4 +27,5 @@ Camps pay for transport **through a payment gateway in the app**. The money goes
 
 - Which gateway: still to find (form 1, answer 1.11).
 - Whether foreign cards must work: Q1 asked, and this answer doesn't say.
-- Who holds the account, and how the money is split. Graeme's notes on form 1, answer 1.11, describe storage fees going to the yard owners and everything else to one dedicated account that pays the contractor, with ledgers and reports open to all. Not yet decided.
+- Who holds the account: Graeme's answer suggests a designated account held by a nonprofit company, or one AfrikaBurn sets up. Not yet decided.
+- How the money is split. Graeme's notes on form 1, answer 1.11, describe storage fees going to the yard owners and everything else to one dedicated account that pays the contractor, with ledgers and reports open to all. Not yet decided.
