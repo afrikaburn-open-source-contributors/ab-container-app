@@ -79,6 +79,7 @@ repository decides *how*.
 | [`requirements/decisions-record.md`](requirements/decisions-record.md) | Planning | Active | Product decisions and open questions |
 | [`specifications/`](specifications/README.md) | Engineering Spec | Active | Each specification cites what it implements |
 | [`engineering-decisions/`](engineering-decisions/README.md) | Planning | Active | Engineering decisions (HOW) |
+| [`design/`](design/README.md) | Product | Draft | Partial — design system tokens and links; cites what it touches |
 | [`compliance-and-incident-response.md`](compliance-and-incident-response.md) | Security | Draft | Partial — `PRIV-*`, `ACCESS-*`, `AUDIT-*` |
 | [`triage.md`](triage.md) | Operational | Active | N/A — operational |
 
