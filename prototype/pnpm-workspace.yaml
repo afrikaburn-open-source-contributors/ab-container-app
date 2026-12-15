@@ -2,3 +2,9 @@
 # Wait two days before installing a newly published version, so a compromised release has
 # time to be noticed and pulled (the same cooldown as .github/dependabot.yml).
 minimumReleaseAge: 2880
+# The Firebase SDK (ENG-004) brings two install scripts the static demo doesn't need:
+# @firebase/util writes defaults for server builds, protobufjs checks its own version.
+# They stay off; listing them makes that a decision, not a warning.
+ignoredBuiltDependencies:
+  - "@firebase/util"
+  - protobufjs

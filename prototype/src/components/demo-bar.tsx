@@ -11,6 +11,7 @@ import { ROLES } from "@/lib/journeys.ts";
 import { QUESTIONS, Q_STATUS_LABEL } from "@/lib/questions.ts";
 import { SCENARIOS } from "@/lib/scenarios.ts";
 import { useGo, useStore } from "@/lib/store.tsx";
+import { Feedback } from "./feedback.tsx";
 
 type Panel = "guide" | "questions" | "emails" | null;
 
@@ -58,6 +59,7 @@ export function DemoBar() {
           <button type="button" className="demo-btn" onClick={() => dispatch({ type: "ADVANCE", minutes: 15 })} title="Move the clock on 15 minutes">+15 min</button>
         </div>
         <div className="demo-actions">
+          <Feedback />
           <button type="button" className="demo-btn" aria-expanded={panel === "guide"} onClick={() => setPanel(panel === "guide" ? null : "guide")}>Guide</button>
           <button type="button" className="demo-btn" aria-expanded={panel === "questions"} onClick={() => setPanel(panel === "questions" ? null : "questions")}>Open questions</button>
           <button type="button" className="demo-btn" aria-expanded={panel === "emails"} onClick={() => setPanel(panel === "emails" ? null : "emails")}>Emails <span className="demo-count">{state.emails.length}</span></button>
