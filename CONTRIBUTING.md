@@ -110,6 +110,7 @@ type(scope): imperative subject
 | `specs`        | `docs/specifications/`                                                |
 | `eng`          | `docs/engineering-decisions/`                                         |
 | `repo`         | root files, `.github/`, scripts, other docs                           |
+| `prototype`    | `prototype/`: the clickable demo for product owners, not the app      |
 
 Several: comma-separate, most-affected first (`docs(requirements,specs): …`). When code
 arrives, its workspaces become scopes too, added in the same pull request that creates
