@@ -47,3 +47,32 @@ jobs:
 
       - name: Check links, requirement IDs, the index and decision records
         run: python3 scripts/check-docs.py
+
+  demo:
+    name: clickable demo
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      # actions/checkout v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      # pnpm/action-setup v6.1.1 (reads the pnpm version from prototype/package.json)
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          package_json_file: prototype/package.json
+
+      # actions/setup-node v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: prototype/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # Types, the rules behind each status, and the static build (ENG-003).
+      - run: pnpm check
