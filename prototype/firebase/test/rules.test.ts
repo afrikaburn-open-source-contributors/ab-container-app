@@ -36,11 +36,13 @@ import {
   uploadBytes,
   type FirebaseStorage,
   type StorageReference,
+  type UploadMetadata,
 } from "firebase/storage";
 import {
   buildRecord,
   LIMITS,
   MAX_SCREENSHOT_BYTES,
+  MAX_TOTAL_SCREENSHOT_BYTES,
   screenshotPath,
   type FeedbackContext,
   type FeedbackDraft,
@@ -62,7 +64,7 @@ const bug: FeedbackDraft = {
   kind: "bug",
   title: "The total doesn't add up",
   note: "Two containers at R 3 650 each shows R 7 300, but the summary says R 3 650.",
-  name: "Thandi",
+  name: "Alice Hatter",
   verdict: "",
 };
 
@@ -127,10 +129,18 @@ function create(data: DocumentData, id = "fb-0001") {
   return setDoc(doc(db, "feedback", id), data);
 }
 
-/** Put a record in place with the rules off, for the tests that read or change one. */
-async function seedRecord(id = "fb-0001") {
+/** Put a record in place with the rules off, for the tests that read or change one, and
+ *  for the uploads that need one to exist first. */
+async function seedRecord(id = "fb-0001", screenshot: string | null = null) {
   await env.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(firestoreOf(ctx), "feedback", id), sent());
+    await setDoc(doc(firestoreOf(ctx), "feedback", id), sent(bug, screenshot));
+  });
+}
+
+/** Set the running total of screenshot bytes, as the function keeps it. */
+async function seedUsage(bytes: number) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(firestoreOf(ctx), "meta", "usage"), { bytes });
   });
 }
 
@@ -191,7 +201,7 @@ describe("firestore: creating feedback", () => {
   });
 
   test("rejects an extra top-level field", async () => {
-    await assertFails(create({ ...sent(), email: "thandi@example.org" }));
+    await assertFails(create({ ...sent(), email: "alice@example.com" }));
   });
 
   test("rejects an extra context field", async () => {
@@ -287,7 +297,7 @@ describe("firestore: creating feedback", () => {
 
   test("rejects a write anywhere else", async () => {
     const db = firestoreOf(env.unauthenticatedContext());
-    await assertFails(setDoc(doc(db, "camps", "camp-0001"), { name: "Camp Dustbowl" }));
+    await assertFails(setDoc(doc(db, "camps", "camp-404"), { name: "Camp 404" }));
   });
 });
 
@@ -319,15 +329,40 @@ describe("firestore: everything else on feedback", () => {
   });
 });
 
+describe("firestore: meta/ is the function's", () => {
+  test("denies reading meta/usage", async () => {
+    await seedUsage(1024);
+    await assertFails(getDoc(doc(firestoreOf(env.unauthenticatedContext()), "meta", "usage")));
+  });
+
+  test("denies creating meta/usage", async () => {
+    const db = firestoreOf(env.unauthenticatedContext());
+    await assertFails(setDoc(doc(db, "meta", "usage"), { bytes: 0 }));
+  });
+
+  test("denies changing meta/usage", async () => {
+    await seedUsage(MAX_TOTAL_SCREENSHOT_BYTES);
+    const db = firestoreOf(env.unauthenticatedContext());
+    await assertFails(updateDoc(doc(db, "meta", "usage"), { bytes: 0 }));
+  });
+
+  test("denies deleting meta/usage", async () => {
+    await seedUsage(MAX_TOTAL_SCREENSHOT_BYTES);
+    await assertFails(deleteDoc(doc(firestoreOf(env.unauthenticatedContext()), "meta", "usage")));
+  });
+});
+
 /* Storage. A few bytes stand in for an image: the rules look at the size and the declared
-   type, not the contents. */
+   type, not the contents. The browser writes the record first, naming the file, then
+   uploads it, so most tests put a record in place before they upload. */
 
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const pngPath = screenshotPath("fb-0001", "image/png");
 
-function upload(path: string, data: Uint8Array, contentType: string) {
+/** Upload as a visitor, as the browser does: the type, and nothing else unless a test adds it. */
+function upload(path: string, data: Uint8Array, contentType: string, extra: UploadMetadata = {}) {
   const storage = storageOf(env.unauthenticatedContext());
-  return uploadBytes(ref(storage, path), data, { contentType });
+  return uploadBytes(ref(storage, path), data, { contentType, ...extra });
 }
 
 async function seedScreenshot(path = pngPath) {
@@ -337,48 +372,139 @@ async function seedScreenshot(path = pngPath) {
 }
 
 describe("storage: uploading a screenshot", () => {
-  test("accepts a png", async () => {
+  test("accepts the browser's flow: the record first, then the png it names", async () => {
+    await assertSucceeds(create(sent(bug, pngPath), "fb-0001"));
     await assertSucceeds(upload(pngPath, png, "image/png"));
   });
 
   test("accepts a jpg and a webp", async () => {
-    await assertSucceeds(upload(screenshotPath("fb-0002", "image/jpeg"), png, "image/jpeg"));
-    await assertSucceeds(upload(screenshotPath("fb-0003", "image/webp"), png, "image/webp"));
+    const jpg = screenshotPath("fb-0002", "image/jpeg");
+    const webp = screenshotPath("fb-0003", "image/webp");
+    await seedRecord("fb-0002", jpg);
+    await seedRecord("fb-0003", webp);
+    await assertSucceeds(upload(jpg, png, "image/jpeg"));
+    await assertSucceeds(upload(webp, png, "image/webp"));
+  });
+
+  test("rejects an upload with no record", async () => {
+    await assertFails(upload(pngPath, png, "image/png"));
+  });
+
+  test("rejects an upload when the record has no screenshot", async () => {
+    await seedRecord("fb-0001", null);
+    await assertFails(upload(pngPath, png, "image/png"));
+  });
+
+  test("rejects an upload when the record names another type", async () => {
+    await seedRecord("fb-0001", screenshotPath("fb-0001", "image/jpeg"));
+    await assertFails(upload(pngPath, png, "image/png"));
+  });
+
+  test("rejects an upload into another record's folder", async () => {
+    await seedRecord("fb-0001", pngPath);
+    await assertFails(upload(screenshotPath("fb-0002", "image/png"), png, "image/png"));
   });
 
   test("accepts exactly the size limit", async () => {
+    await seedRecord("fb-0001", pngPath);
     await assertSucceeds(upload(pngPath, new Uint8Array(MAX_SCREENSHOT_BYTES), "image/png"));
   });
 
   test("rejects one byte over the size limit", async () => {
+    await seedRecord("fb-0001", pngPath);
     await assertFails(upload(pngPath, new Uint8Array(MAX_SCREENSHOT_BYTES + 1), "image/png"));
   });
 
   test("rejects a type that isn't an image we accept", async () => {
-    await assertFails(upload("feedback/fb-0001/screenshot.png", png, "text/html"));
+    await seedRecord("fb-0001", pngPath);
+    await assertFails(upload(pngPath, png, "text/html"));
   });
 
   test("rejects a type that doesn't match the ending", async () => {
-    await assertFails(upload("feedback/fb-0001/screenshot.png", png, "image/jpeg"));
-    await assertFails(upload("feedback/fb-0001/screenshot.webp", png, "image/png"));
+    const webp = screenshotPath("fb-0002", "image/webp");
+    await seedRecord("fb-0001", pngPath);
+    await seedRecord("fb-0002", webp);
+    await assertFails(upload(pngPath, png, "image/jpeg"));
+    await assertFails(upload(webp, png, "image/png"));
   });
 
   test("rejects another file name in a record's folder", async () => {
+    await seedRecord("fb-0001", pngPath);
     await assertFails(upload("feedback/fb-0001/page.png", png, "image/png"));
     await assertFails(upload("feedback/fb-0001/screenshot.gif", png, "image/gif"));
   });
 
   test("rejects a file deeper in a record's folder", async () => {
+    await seedRecord("fb-0001", pngPath);
     await assertFails(upload("feedback/fb-0001/extra/screenshot.png", png, "image/png"));
   });
 
   test("rejects a path outside feedback/", async () => {
+    await seedRecord("fb-0001", pngPath);
     await assertFails(upload("uploads/fb-0001/screenshot.png", png, "image/png"));
     await assertFails(upload("screenshot.png", png, "image/png"));
   });
 });
 
+describe("storage: the metadata on an upload", () => {
+  beforeEach(async () => {
+    await seedRecord("fb-0001", pngPath);
+  });
+
+  test("accepts an upload that sets only the type", async () => {
+    await assertSucceeds(upload(pngPath, png, "image/png"));
+  });
+
+  test("rejects a contentDisposition", async () => {
+    await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "attachment; filename=a.html" }));
+  });
+
+  test("rejects a contentEncoding", async () => {
+    await assertFails(upload(pngPath, png, "image/png", { contentEncoding: "gzip" }));
+  });
+
+  test("rejects custom metadata", async () => {
+    await assertFails(upload(pngPath, png, "image/png", { customMetadata: { note: "hello" } }));
+  });
+
+  // The rules refuse these two as well, but the emulator never passes them to the rules,
+  // so an upload that sets them succeeds here. Skipped rather than left to pass wrongly.
+  const notInEmulator = "the Storage emulator doesn't pass cacheControl or contentLanguage to the rules";
+
+  test("rejects a cacheControl", { skip: notInEmulator }, async () => {
+    await assertFails(upload(pngPath, png, "image/png", { cacheControl: "public, max-age=31536000" }));
+  });
+
+  test("rejects a contentLanguage", { skip: notInEmulator }, async () => {
+    await assertFails(upload(pngPath, png, "image/png", { contentLanguage: "en" }));
+  });
+});
+
+describe("storage: the 500 MB quota", () => {
+  beforeEach(async () => {
+    await seedRecord("fb-0001", pngPath);
+  });
+
+  test("accepts an upload before there is a running total", async () => {
+    await assertSucceeds(upload(pngPath, png, "image/png"));
+  });
+
+  test("accepts an upload that brings the total to exactly the quota", async () => {
+    await seedUsage(MAX_TOTAL_SCREENSHOT_BYTES - 1024);
+    await assertSucceeds(upload(pngPath, new Uint8Array(1024), "image/png"));
+  });
+
+  test("rejects an upload that would go over the quota", async () => {
+    await seedUsage(MAX_TOTAL_SCREENSHOT_BYTES - 1024);
+    await assertFails(upload(pngPath, new Uint8Array(2048), "image/png"));
+  });
+});
+
 describe("storage: everything else on a screenshot", () => {
+  beforeEach(async () => {
+    await seedRecord("fb-0001", pngPath);
+  });
+
   test("denies reading a screenshot", async () => {
     await seedScreenshot();
     const storage = storageOf(env.unauthenticatedContext());

@@ -4,8 +4,14 @@ rules_version = '2';
 // docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md).
 //
 // The browser can do one thing: create a feedback record. It cannot read, list, change or
-// delete one, its own included. The Cloud Function in functions/ reads the records with the
-// Admin SDK, which these rules don't apply to.
+// delete one, its own included. It writes the record first, with `screenshot` set to the
+// path of the file it is about to upload, and storage.rules accepts that upload only
+// because this record names it. The Cloud Function in functions/ reads the records with
+// the Admin SDK, which these rules don't apply to; it may change a record's status, never
+// its `screenshot`.
+//
+// meta/ is the function's: meta/usage holds the running total of screenshot bytes that
+// storage.rules checks the 500 MB quota against. The browser can't read or write it.
 //
 // There is no sign-in, so nothing here looks at request.auth. App Check, which keeps out
 // requests that don't come from the demo, is switched on in the Firebase console, not here.
@@ -23,7 +29,7 @@ service cloud.firestore {
       allow create: if validFeedback(request.resource.data, id);
     }
 
-    // Anything else in the database is denied: no rule matches it.
+    // Anything else in the database is denied, meta/usage included: no rule matches it.
   }
 
   // A string of min..max characters.
@@ -87,8 +93,9 @@ service cloud.firestore {
           && text(e.label, 0, 200));
   }
 
-  // No screenshot, or the one uploaded for this record (screenshotPath in feedback.ts and
-  // storage.rules). It can't point at another record's file.
+  // No screenshot, or the one about to be uploaded for this record (screenshotPath in
+  // feedback.ts). It can't name another record's file, so it can't open the way for an
+  // upload anywhere else (storage.rules).
   function validScreenshot(s, id) {
     return s == null
       || s in ['feedback/' + id + '/screenshot.png',

@@ -3,17 +3,29 @@ rules_version = '2';
 // Cloud Storage rules for the demo's product owner feedback (ENG-004:
 // docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md).
 //
-// The browser can do one thing: upload one screenshot for a feedback record, before it
-// writes the record. It cannot read, list, replace or delete a file, its own included. The
-// Cloud Function in functions/ reads the screenshot with the Admin SDK, which these rules
-// don't apply to.
+// The browser writes the feedback record to Firestore first, with `screenshot` set to the
+// file's path, and then uploads that one file. So an upload is accepted only when:
+//   - a record already exists and names exactly this file. No record, no upload: the bucket
+//     can't be used to host anything that isn't a screenshot for a piece of feedback;
+//   - nothing is there yet, so a screenshot can't be replaced;
+//   - it is a png, jpg or webp of at most 2 MB, with a type that matches its ending;
+//   - it sets no other metadata (no download name, encoding, caching or language, no custom
+//     fields), so a file can't be dressed up to be served as something else;
+//   - it keeps all screenshots together within 500 MB, by the running total the Cloud
+//     Function keeps in Firestore at meta/usage.
+// The browser can't read, list, replace or delete a file, its own included. The function in
+// functions/ reads the screenshots with the Admin SDK, which these rules don't apply to.
+//
+// Reading Firestore from here costs a Firestore read per lookup, and in a real project the
+// Storage rules need permission to read Firestore: `firebase deploy` offers to grant it the
+// first time.
 //
 // There is no sign-in, so nothing here looks at request.auth. App Check is switched on in
 // the Firebase console, not here.
 //
-// The path and the limits come from ../src/lib/feedback.ts (screenshotPath, SCREENSHOT_TYPES
-// and MAX_SCREENSHOT_BYTES). firestore.rules only accepts a record whose screenshot is this
-// record's own file.
+// The path and the numbers come from ../src/lib/feedback.ts (screenshotPath,
+// SCREENSHOT_TYPES, MAX_SCREENSHOT_BYTES and MAX_TOTAL_SCREENSHOT_BYTES). Change one and
+// change the other.
 
 service firebase.storage {
   match /b/{bucket}/o {
@@ -22,21 +34,58 @@ service firebase.storage {
     match /feedback/{id}/{file} {
       // Create only. Read, list, update and delete have no rule, so they are denied.
       allow create: if file.matches('screenshot[.](png|jpg|webp)')
-        // No file there yet, so a screenshot can't be replaced. An upload over an existing
-        // file can arrive as a "create" (the emulator does this), so the rule checks.
+        // Nothing there yet. An upload over an existing file can arrive as a "create" (the
+        // emulator does this), so the rule checks.
         && resource == null
-        // MAX_SCREENSHOT_BYTES: "at most" 5 MB.
-        && request.resource.size <= 5 * 1024 * 1024
-        // The type must be an image we accept, and match the file's ending.
-        && matchingType(file, request.resource.contentType);
+        // MAX_SCREENSHOT_BYTES: at most 2 MB.
+        && request.resource.size <= 2 * 1024 * 1024
+        && matchingType(file, request.resource.contentType)
+        && noExtraMetadata()
+        && recordNamesFile(id, file)
+        && withinQuota();
     }
 
     // Anything else in the bucket is denied: no rule matches it.
   }
 
+  // The type must be an image we accept, and match the file's ending.
   function matchingType(file, type) {
     return (file == 'screenshot.png' && type == 'image/png')
         || (file == 'screenshot.jpg' && type == 'image/jpeg')
         || (file == 'screenshot.webp' && type == 'image/webp');
+  }
+
+  // A field that is absent, null or empty. `get` with a default, because a field that was
+  // never set may be missing from request.resource altogether.
+  function unset(field) {
+    return request.resource.get(field, null) in [null, ''];
+  }
+
+  // Only contentType, which matchingType checks. The emulator doesn't pass cacheControl or
+  // contentLanguage to the rules, so the tests can't prove those two; the checks stand for
+  // the real service.
+  function noExtraMetadata() {
+    return unset('contentDisposition')
+      && unset('contentEncoding')
+      && unset('cacheControl')
+      && unset('contentLanguage')
+      && request.resource.get('metadata', {}).size() == 0;
+  }
+
+  // The record exists and its `screenshot` is this file. firestore.rules only lets a record
+  // name its own folder, and the function never changes `screenshot`.
+  function recordNamesFile(id, file) {
+    return firestore.exists(/databases/(default)/documents/feedback/$(id))
+      && firestore.get(/databases/(default)/documents/feedback/$(id)).data.screenshot
+           == 'feedback/' + id + '/' + file;
+  }
+
+  // MAX_TOTAL_SCREENSHOT_BYTES: 500 MB for all screenshots together. The function adds each
+  // screenshot to meta/usage once it is stored, and takes it off when it deletes one. Before
+  // the first screenshot there is no total yet.
+  function withinQuota() {
+    return !firestore.exists(/databases/(default)/documents/meta/usage)
+      || firestore.get(/databases/(default)/documents/meta/usage).data.bytes
+           + request.resource.size <= 500 * 1024 * 1024;
   }
 }
