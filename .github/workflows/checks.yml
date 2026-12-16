@@ -118,11 +118,11 @@ jobs:
           pnpm test:rules
 
       # The function that files GitHub issues. npm, because Cloud Functions builds from
-      # package-lock.json.
+      # package-lock.json. --ignore-scripts: no package's install script runs here.
       - name: Test and build the issue function
         working-directory: prototype/firebase/functions
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run typecheck
           npm test
           npm run build

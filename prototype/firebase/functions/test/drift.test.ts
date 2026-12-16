@@ -4,7 +4,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { KIND_LABELS, LIMITS, VERDICT_LABELS } from "../src/record.ts";
+import {
+  DAILY_ISSUE_LIMIT,
+  KIND_LABELS,
+  LIMITS,
+  MAX_SCREENSHOT_BYTES,
+  MAX_TOTAL_SCREENSHOT_BYTES,
+  screenshotRecordId,
+  VERDICT_LABELS,
+} from "../src/record.ts";
 
 const contract = readFileSync(new URL("../../../src/lib/feedback.ts", import.meta.url), "utf8");
 
@@ -32,4 +40,21 @@ test("the limits match LIMITS", () => {
 test("the kinds and answers are still the ones this function knows", () => {
   assert.ok(contract.includes('export type FeedbackKind = "bug" | "missing" | "proposal";'));
   assert.ok(contract.includes('export type Verdict = "" | "yes" | "no" | "discuss";'));
+});
+
+test("the screenshot limits and the daily cap match feedback.ts and the storage rules", () => {
+  const rules = readFileSync(new URL("../../storage.rules", import.meta.url), "utf8");
+  assert.ok(contract.includes("export const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;"));
+  assert.ok(contract.includes("export const MAX_TOTAL_SCREENSHOT_BYTES = 500 * 1024 * 1024;"));
+  assert.ok(contract.includes(`export const DAILY_ISSUE_LIMIT = ${DAILY_ISSUE_LIMIT};`));
+  assert.equal(MAX_SCREENSHOT_BYTES, 2 * 1024 * 1024);
+  assert.equal(MAX_TOTAL_SCREENSHOT_BYTES, 500 * 1024 * 1024);
+  assert.ok(rules.includes("request.resource.size <= 2 * 1024 * 1024"), "storage.rules per-file limit");
+  assert.ok(rules.includes("<= 500 * 1024 * 1024"), "storage.rules total limit");
+});
+
+test("the screenshot paths this function accepts are the ones feedback.ts makes", () => {
+  assert.ok(contract.includes("return `feedback/${id}/screenshot.${ext}`;"));
+  assert.ok(contract.includes('type === "image/png" ? "png" : type === "image/jpeg" ? "jpg" : "webp"'));
+  for (const ext of ["png", "jpg", "webp"]) assert.equal(screenshotRecordId(`feedback/abc/screenshot.${ext}`), "abc");
 });

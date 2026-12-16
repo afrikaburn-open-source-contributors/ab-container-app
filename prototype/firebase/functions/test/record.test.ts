@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { downloadUrl, LIMITS, parseRecord, RecordError, screenshotPathFor } from "../src/record.ts";
+import { dayKey, downloadUrl, LIMITS, parseRecord, RecordError, screenshotPathFor, screenshotRecordId } from "../src/record.ts";
 import { bug, missing, proposal } from "./fixtures.ts";
 
 /** What Firestore hands the function: the record plus the fields the browser adds. */
@@ -59,4 +59,25 @@ test("downloadUrl: encodes the path into one segment", () => {
     downloadUrl("demo-project.firebasestorage.app", "feedback/abc/screenshot.png", "0b1e5c1e-0000-4000-8000-000000000000"),
     "https://firebasestorage.googleapis.com/v0/b/demo-project.firebasestorage.app/o/feedback%2Fabc%2Fscreenshot.png?alt=media&token=0b1e5c1e-0000-4000-8000-000000000000",
   );
+});
+
+test("dayKey counts days in South African time, not UTC", () => {
+  assert.equal(dayKey(new Date("2027-03-02T21:59:59Z")), "2027-03-02");
+  assert.equal(dayKey(new Date("2027-03-02T22:00:00Z")), "2027-03-03", "midnight in Johannesburg is 22:00 UTC");
+  assert.equal(dayKey(new Date("2027-12-31T23:30:00Z")), "2028-01-01");
+});
+
+test("screenshotRecordId accepts only a feedback screenshot's own shape", () => {
+  assert.equal(screenshotRecordId("feedback/Fb7kQ2mN9xLp3RtV1sWz/screenshot.webp"), "Fb7kQ2mN9xLp3RtV1sWz");
+  for (const path of [
+    "feedback/a/b/screenshot.png",
+    "feedback//screenshot.png",
+    "feedback/../x/screenshot.png",
+    "feedback/a/screenshot.png.exe",
+    "feedback/a/screenshot.PNG",
+    "other/a/screenshot.png",
+    `feedback/${"a".repeat(129)}/screenshot.png`,
+  ]) {
+    assert.equal(screenshotRecordId(path), null, path);
+  }
 });

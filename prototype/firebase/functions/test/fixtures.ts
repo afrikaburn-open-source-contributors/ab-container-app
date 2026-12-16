@@ -20,7 +20,7 @@ export function bug(): FeedbackRecord {
       theme: "light",
       element: { selector: "main > button[data-testid=\"pay\"]", text: "Pay R 7 300", tag: "button", label: "Pay now" },
       viewport: "390×844",
-      userAgent: "Mozilla/5.0 (test phone)",
+      userAgent: "Chrome 131 on Android",
     },
     screenshot: null,
   };

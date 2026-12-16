@@ -6,6 +6,7 @@ import { appJwt, createIssue, installationToken, normalisePem, type Fetch } from
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const PEM = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
 const NOW = 1_800_000_000;
+const REPO = "afrikaburn-open-source-contributors/ab-container-app";
 
 function decode(part: string): unknown {
   return JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
@@ -54,9 +55,9 @@ test("appJwt: accepts a key stored with its newlines typed out as \\n", () => {
   assert.doesNotThrow(() => appJwt("123456", typedOut, NOW));
 });
 
-test("installationToken: POSTs to the installation's access_tokens with the JWT", async () => {
+test("installationToken: POSTs to the installation's access_tokens with the JWT, narrowed to one repo", async () => {
   const { fetchFn, sent } = fakeFetch(201, { token: "ghs_faketoken1234567890", expires_at: "2027-01-01T00:00:00Z" });
-  const token = await installationToken({ appId: "123456", privateKeyPem: PEM, installationId: "987" }, fetchFn, NOW);
+  const token = await installationToken({ appId: "123456", privateKeyPem: PEM, installationId: "987" }, REPO, fetchFn, NOW);
   assert.equal(token, "ghs_faketoken1234567890");
   assert.equal(sent.length, 1);
   const [call] = sent as [Sent];
@@ -67,6 +68,16 @@ test("installationToken: POSTs to the installation's access_tokens with the JWT"
   assert.equal(h["X-GitHub-Api-Version"], "2022-11-28");
   assert.ok(h["User-Agent"]);
   assert.equal(h.Authorization, `Bearer ${appJwt("123456", PEM, NOW)}`);
+  assert.deepEqual(JSON.parse(String(call.init.body)), {
+    repositories: ["ab-container-app"],
+    permissions: { issues: "write", metadata: "read" },
+  });
+});
+
+test("installationToken: refuses a repo that is not owner/name, before any call", async () => {
+  const { fetchFn, sent } = fakeFetch(201, { token: "x" });
+  await assert.rejects(installationToken({ appId: "1", privateKeyPem: PEM, installationId: "987" }, "just-a-name", fetchFn, NOW));
+  assert.equal(sent.length, 0);
 });
 
 test("installationToken: an error says the status but never the JWT or the key", async () => {
@@ -74,7 +85,7 @@ test("installationToken: an error says the status but never the JWT or the key",
   // A reply that echoes the JWT, to prove it is cut out.
   const { fetchFn } = fakeFetch(401, { message: `Bad credentials for ${jwt}` });
   await assert.rejects(
-    installationToken({ appId: "123456", privateKeyPem: PEM, installationId: "987" }, fetchFn, NOW),
+    installationToken({ appId: "123456", privateKeyPem: PEM, installationId: "987" }, REPO, fetchFn, NOW),
     (err: Error) => {
       assert.match(err.message, /401/);
       assert.match(err.message, /Bad credentials/);
@@ -87,7 +98,7 @@ test("installationToken: an error says the status but never the JWT or the key",
 
 test("installationToken: refuses an installation id that is not a number, before any call", async () => {
   const { fetchFn, sent } = fakeFetch(201, { token: "x" });
-  await assert.rejects(installationToken({ appId: "1", privateKeyPem: PEM, installationId: "../repos" }, fetchFn, NOW));
+  await assert.rejects(installationToken({ appId: "1", privateKeyPem: PEM, installationId: "../repos" }, REPO, fetchFn, NOW));
   assert.equal(sent.length, 0);
 });
 

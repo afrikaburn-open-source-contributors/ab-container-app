@@ -41,6 +41,26 @@ export const LIMITS = {
   userAgent: 400,
 } as const;
 
+/** Copied from feedback.ts. storage.rules enforces the two screenshot limits; this function
+ *  keeps the running total they rely on (src/screenshot.ts). */
+export const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
+export const MAX_TOTAL_SCREENSHOT_BYTES = 500 * 1024 * 1024;
+
+/** Copied from feedback.ts: at most this many issues are filed in a day, South African time.
+ *  After that, records are held for a maintainer (src/file.ts). */
+export const DAILY_ISSUE_LIMIT = 30;
+
+/** The day a moment falls on in South Africa, as YYYY-MM-DD. The daily limit counts by it. */
+export function dayKey(date: Date): string {
+  // en-CA writes dates as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Johannesburg",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
 export interface PickedElement {
   selector: string;
   text: string;
@@ -144,16 +164,19 @@ export function parseRecord(data: unknown): FeedbackRecord {
   };
 }
 
+const SCREENSHOT_PATH = /^feedback\/([A-Za-z0-9_-]{1,128})\/screenshot\.(png|jpg|webp)$/;
+
+/** The record id a storage path is the screenshot of, or null if the path is not a
+ *  feedback screenshot. The storage triggers ignore every other object. */
+export function screenshotRecordId(path: string): string | null {
+  return SCREENSHOT_PATH.exec(path)?.[1] ?? null;
+}
+
 /** The screenshot's storage path, if it is the one shape storage.rules accepts for this
  *  record; null otherwise. A path for another record, or anywhere else, is never followed. */
 export function screenshotPathFor(id: string, value: string | null): string | null {
   if (value === null) return null;
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return null;
-  return value === `feedback/${id}/screenshot.png` ||
-    value === `feedback/${id}/screenshot.jpg` ||
-    value === `feedback/${id}/screenshot.webp`
-    ? value
-    : null;
+  return screenshotRecordId(value) === id ? value : null;
 }
 
 /** A Firebase Storage download URL. The token makes it unguessable; the issue that shows it

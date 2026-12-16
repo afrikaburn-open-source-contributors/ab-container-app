@@ -92,21 +92,25 @@ export interface AppCredentials {
   installationId: string;
 }
 
-/** A short-lived token for the App's one installation (an hour, from GitHub). */
+/** A short-lived token for the App's installation (an hour, from GitHub), narrowed to one
+ *  repository and to the two permissions the function needs, whatever else the App is
+ *  later given. `repo` is `owner/name`. */
 export async function installationToken(
   creds: AppCredentials,
+  repo: string,
   fetchFn: Fetch = fetch,
   now: number = Math.floor(Date.now() / 1000),
 ): Promise<string> {
   if (!/^\d+$/.test(creds.installationId)) throw new Error("GITHUB_APP_INSTALLATION_ID is not a number");
   if (creds.appId.trim().length === 0) throw new Error("GITHUB_APP_ID is empty");
+  const repoName = repoNameOf(repo);
   const jwt = appJwt(creds.appId, creds.privateKeyPem, now);
   const data = await call(
     fetchFn,
     "POST",
     `/app/installations/${creds.installationId}/access_tokens`,
     jwt,
-    undefined,
+    { repositories: [repoName], permissions: { issues: "write", metadata: "read" } },
     [jwt, creds.privateKeyPem],
   );
   const token = (data as { token?: unknown } | null)?.token;
@@ -125,6 +129,13 @@ export interface CreatedIssue {
   url: string;
 }
 
+/** The name part of `owner/name`; throws if `repo` is not that shape. */
+export function repoNameOf(repo: string): string {
+  const m = /^[A-Za-z0-9_.-]+\/([A-Za-z0-9_.-]+)$/.exec(repo);
+  if (!m || !m[1]) throw new Error("GITHUB_REPO is not owner/name");
+  return m[1];
+}
+
 /** Open an issue. `repo` is `owner/name`. */
 export async function createIssue(
   token: string,
@@ -132,7 +143,7 @@ export async function createIssue(
   issue: NewIssue,
   fetchFn: Fetch = fetch,
 ): Promise<CreatedIssue> {
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error("GITHUB_REPO is not owner/name");
+  repoNameOf(repo);
   const data = await call(fetchFn, "POST", `/repos/${repo}/issues`, token, issue, [token]);
   const { number, html_url } = (data ?? {}) as { number?: unknown; html_url?: unknown };
   if (typeof number !== "number" || typeof html_url !== "string") throw new Error("GitHub's reply had no issue number");
