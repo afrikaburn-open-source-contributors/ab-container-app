@@ -45,6 +45,7 @@ function wordsIn(root: Element): string {
   return parts
     .join(" ")
     .replace(/\s+/g, " ")
+    .replace(/\(\s*\)/g, "")
     .replace(/\s+([,.;:!?)])/g, "$1")
     .replace(/\(\s+/g, "(")
     .trim();
