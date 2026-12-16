@@ -1,12 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  browserSummary,
   buildRecord,
   clip,
   clipNote,
   describeElement,
   draftProblems,
+  fitWithin,
   LIMITS,
+  newRecordId,
   proposalText,
   proposalTitle,
   screenshotPath,
@@ -133,4 +136,35 @@ test("other elements keep their visible text", () => {
   const b = node("button");
   node("div", {}, [b]);
   assert.equal(describeElement(b, "  Request   transport ").text, "Request transport");
+});
+
+test("the browser summary keeps the browser, its major version and the system, nothing else", () => {
+  const chromeMac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.86 Safari/537.36";
+  const edgeWin = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.70";
+  const safariIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+  const firefoxLinux = "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0";
+  const chromeAndroid = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.81 Mobile Safari/537.36";
+  assert.equal(browserSummary(chromeMac), "Chrome 131 on macOS");
+  assert.equal(browserSummary(edgeWin), "Edge 131 on Windows");
+  assert.equal(browserSummary(safariIos), "Safari 18 on iOS");
+  assert.equal(browserSummary(firefoxLinux), "Firefox 133 on Linux");
+  assert.equal(browserSummary(chromeAndroid), "Chrome 131 on Android");
+  assert.equal(browserSummary(""), "Another browser");
+});
+
+test("pictures are made smaller, never larger, and keep their shape", () => {
+  assert.deepEqual(fitWithin(4032, 3024), { width: 1920, height: 1440 });
+  assert.deepEqual(fitWithin(1080, 2400), { width: 864, height: 1920 });
+  assert.deepEqual(fitWithin(800, 600), { width: 800, height: 600 });
+});
+
+test("a record id looks like a Firestore id and stays the same for the same bytes", () => {
+  const bytes = (n: number) => Uint8Array.from({ length: n }, (_, i) => i * 7);
+  const id = newRecordId(bytes);
+  assert.match(id, /^[A-Za-z0-9]{20}$/);
+  assert.equal(newRecordId(bytes), id);
+});
+
+test("the tag's label is removed even when the next word runs straight on", () => {
+  assert.equal(proposalText("ProposedDrafted in the scope pack"), "Drafted in the scope pack");
 });

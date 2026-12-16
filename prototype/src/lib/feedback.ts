@@ -45,8 +45,23 @@ export const LIMITS = {
 
 export const MIN_TITLE = 3;
 
-/** The screenshot may be at most this big (storage.rules says the same). */
-export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
+/** The screenshot may be at most this big (storage.rules says the same). The demo re-encodes
+ *  pictures before upload (feedback.tsx), so a real one is far smaller; the limit is a cap on
+ *  abuse, not a target. */
+export const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
+
+/** All screenshots together may take at most this much space. storage.rules refuses an upload
+ *  that would go over it, using the running total the function keeps in meta/usage. */
+export const MAX_TOTAL_SCREENSHOT_BYTES = 500 * 1024 * 1024;
+
+/** At most this many issues are filed in a day (South African time). After that the function
+ *  holds the rest (`status: "held"`) for a maintainer. Mirrored in functions/src. */
+export const DAILY_ISSUE_LIMIT = 30;
+
+/** Pictures are redrawn (feedback.tsx) so their longest side is at most this many pixels.
+ *  Redrawing also drops a photo's EXIF data, such as where it was taken. */
+export const MAX_SCREENSHOT_SIDE = 1920;
+
 export const SCREENSHOT_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export type ScreenshotType = (typeof SCREENSHOT_TYPES)[number];
 
@@ -116,7 +131,7 @@ export function draftProblems(draft: FeedbackDraft): string[] {
 /** The proposal's own words: the text of the block around a "Proposed" tag, without the
  *  tag's label. */
 export function proposalText(blockText: string): string {
-  return clip(blockText.replace(/^\s*Proposed\b\s*[·:]?\s*/i, ""), LIMITS.text);
+  return clip(blockText.replace(/^\s*Proposed\s*[·:]?\s*/i, ""), LIMITS.text);
 }
 
 /** The issue title for a proposal, made from its words. */
@@ -129,6 +144,43 @@ export function proposalTitle(blockText: string): string {
 export function screenshotPath(id: string, type: ScreenshotType): string {
   const ext = type === "image/png" ? "png" : type === "image/jpeg" ? "jpg" : "webp";
   return `feedback/${id}/screenshot.${ext}`;
+}
+
+/** The size to redraw a picture at: the longest side at most `max`, never enlarged. */
+export function fitWithin(width: number, height: number, max = MAX_SCREENSHOT_SIDE): { width: number; height: number } {
+  const scale = Math.min(1, max / Math.max(width, height, 1));
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
+/** A short description of the browser, such as "Chrome 131 on macOS", instead of the full
+ *  user-agent string: enough to reproduce a bug, and less about the person. */
+export function browserSummary(ua: string): string {
+  const os = /iPhone|iPad|iPod/.test(ua) ? "iOS"
+    : /Android/.test(ua) ? "Android"
+    : /CrOS/.test(ua) ? "ChromeOS"
+    : /Mac OS X|Macintosh/.test(ua) ? "macOS"
+    : /Windows/.test(ua) ? "Windows"
+    : /Linux/.test(ua) ? "Linux"
+    : "";
+  const match = (re: RegExp) => ua.match(re)?.[1];
+  let browser = "";
+  let v: string | undefined;
+  if ((v = match(/Edg(?:e|A|iOS)?\/(\d+)/))) browser = `Edge ${v}`;
+  else if ((v = match(/OPR\/(\d+)/))) browser = `Opera ${v}`;
+  else if ((v = match(/SamsungBrowser\/(\d+)/))) browser = `Samsung Internet ${v}`;
+  else if ((v = match(/(?:Firefox|FxiOS)\/(\d+)/))) browser = `Firefox ${v}`;
+  else if ((v = match(/(?:Chrome|CriOS)\/(\d+)/))) browser = `Chrome ${v}`;
+  else if (/Safari\//.test(ua) && (v = match(/Version\/(\d+)/))) browser = `Safari ${v}`;
+  const parts = [browser || "Another browser", os && `on ${os}`].filter(Boolean);
+  return clip(parts.join(" "), LIMITS.userAgent);
+}
+
+const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+/** A Firestore-style id (20 characters), made in the browser before the first attempt, so a
+ *  retry writes the same record instead of a second one. */
+export function newRecordId(random: (n: number) => Uint8Array): string {
+  return Array.from(random(20), (b) => ID_ALPHABET[b % ID_ALPHABET.length]).join("");
 }
 
 export function isScreenshotType(type: string): type is ScreenshotType {

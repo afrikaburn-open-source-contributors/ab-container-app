@@ -1,64 +1,98 @@
 /* Sending product owner feedback to Firebase (ENG-004). This is the demo's only network call.
 
-   Loaded only when someone opens the feedback panel (feedback-panel.tsx imports it on
-   demand), so the rest of the demo never downloads the Firebase SDK. Without the
-   NEXT_PUBLIC_FIREBASE_* settings it reports "not configured" and sends nothing (AGENTS.md
-   rule 14: it boots without configuration).
+   Loaded only when someone sends feedback (feedback.tsx imports it on demand), so the rest of
+   the demo never downloads the Firebase SDK. The settings and the "is it switched on?" check
+   are in feedback-config.ts.
 
-   The settings are public by design: they name the project, they don't unlock it. What a
-   browser may do is decided by prototype/firebase/firestore.rules and storage.rules, and,
-   once a maintainer turns it on, App Check. */
+   The record goes first and the screenshot second: storage.rules accepts a screenshot only
+   for a record that already names it. The record's id is made by the caller before the first
+   attempt, so trying again writes the same record and can never file a second issue. */
 
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
-import { collection, doc, getFirestore, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, getFirestore, serverTimestamp, setDoc } from "firebase/firestore";
 import { getStorage, ref, uploadBytes } from "firebase/storage";
+import { appCheckSiteKey, firebaseConfig, isConfigured } from "./feedback-config.ts";
 import { buildRecord, isScreenshotType, MAX_SCREENSHOT_BYTES, screenshotPath, type FeedbackContext, type FeedbackDraft } from "./feedback.ts";
 
-const config = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-};
-const recaptchaSiteKey = process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
-
-export function isConfigured(): boolean {
-  return Boolean(config.apiKey && config.projectId && config.storageBucket && config.appId);
-}
+/** How long to wait before telling the person it didn't work. Firestore and Storage keep
+ *  retrying quietly on a bad connection; without a limit "Sending…" would never end. */
+const RECORD_TIMEOUT_MS = 20_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 let app: FirebaseApp | null = null;
 
 function firebase(): FirebaseApp {
   if (app) return app;
-  app = getApps()[0] ?? initializeApp(config);
-  if (recaptchaSiteKey) {
-    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(recaptchaSiteKey), isTokenAutoRefreshEnabled: true });
+  app = getApps()[0] ?? initializeApp(firebaseConfig);
+  if (appCheckSiteKey) {
+    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
   }
   return app;
 }
 
-export class FeedbackError extends Error {}
+/** A problem the person can act on; its message is shown as it is. */
+export class FeedbackError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FeedbackError";
+  }
+}
 
-/** Save the feedback, and the screenshot first if there is one. Returns the record's id. */
-export async function sendFeedback(draft: FeedbackDraft, context: FeedbackContext, image: Blob | null): Promise<string> {
+function within<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new FeedbackError(message)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+function code(err: unknown): string {
+  return typeof err === "object" && err && "code" in err ? String((err as { code: unknown }).code) : "";
+}
+
+export type ScreenshotResult = "none" | "sent" | "failed";
+
+/** Save the feedback under `id`, then its screenshot if there is one. `retry` is true when an
+ *  earlier attempt with the same id may have got through. */
+export async function sendFeedback(
+  id: string,
+  draft: FeedbackDraft,
+  context: FeedbackContext,
+  image: Blob | null,
+  retry: boolean,
+): Promise<{ screenshot: ScreenshotResult }> {
   if (!isConfigured()) throw new FeedbackError("Feedback isn't switched on for this copy of the demo.");
   if (image) {
     if (!isScreenshotType(image.type)) throw new FeedbackError("The picture must be a PNG, JPEG or WebP image.");
-    if (image.size > MAX_SCREENSHOT_BYTES) throw new FeedbackError("The picture is larger than 5 MB. Try a smaller one.");
+    if (image.size > MAX_SCREENSHOT_BYTES) throw new FeedbackError("The picture is too large to send. Try a smaller one.");
   }
 
   const fb = firebase();
-  const db = getFirestore(fb);
-  const record = doc(collection(db, "feedback"));
+  const path = image && isScreenshotType(image.type) ? screenshotPath(id, image.type) : null;
 
-  let path: string | null = null;
-  if (image && isScreenshotType(image.type)) {
-    path = screenshotPath(record.id, image.type);
-    await uploadBytes(ref(getStorage(fb), path), image, { contentType: image.type });
+  try {
+    await within(
+      setDoc(doc(getFirestore(fb), "feedback", id), { ...buildRecord(draft, context, path), createdAt: serverTimestamp() }),
+      RECORD_TIMEOUT_MS,
+      "It didn't send: the connection is too slow or offline. Your note is still here; try again in a moment.",
+    );
+  } catch (err) {
+    // The rules allow a record to be created once. On a retry, a refusal means the earlier
+    // attempt did get through (its write finished after we gave up on it): treat it as sent.
+    if (!(retry && code(err) === "permission-denied")) throw err;
   }
 
-  await setDoc(record, { ...buildRecord(draft, context, path), createdAt: serverTimestamp() });
-  return record.id;
+  if (!image || !path) return { screenshot: "none" };
+  try {
+    await within(
+      uploadBytes(ref(getStorage(fb), path), image, { contentType: image.type }),
+      UPLOAD_TIMEOUT_MS,
+      "The screenshot didn't upload.",
+    );
+    return { screenshot: "sent" };
+  } catch {
+    // The feedback itself is saved; the issue says the screenshot could not be attached.
+    return { screenshot: "failed" };
+  }
 }

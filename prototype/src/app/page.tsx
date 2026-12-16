@@ -18,8 +18,9 @@ export default function Intro() {
         <h1 className="m-0 text-3xl font-bold" style={{ fontFamily: "var(--font-display)" }}>AfrikaBurn Containers: clickable demo</h1>
         <p className="m-0 max-w-3xl">
           Click through the container app as each person who uses it. It follows the wireframes, the scope pack and the product
-          answers of 14 Dec 2026. Everything is sample data. There is no real sign-in, nothing is saved anywhere but this
-          browser, and no email or payment ever goes out.
+          answers of 14 Dec 2026. Everything is sample data. There is no real sign-in, nothing you do in a journey is saved
+          anywhere but this browser, and no email or payment ever goes out. Only feedback you choose to send with the
+          Feedback button leaves the browser, and it becomes a public GitHub issue.
         </p>
         <p className="m-0 max-w-3xl text-sm" style={{ color: "var(--demo-muted)" }}>
           Use the bar at the top to switch person, jump to another moment of the year, move the clock on, see the emails the

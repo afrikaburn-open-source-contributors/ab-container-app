@@ -17,7 +17,8 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { stamp } from "@/lib/format.ts";
-import { describeElement, draftProblems, FEEDBACK_KINDS, isScreenshotType, MAX_SCREENSHOT_BYTES, proposalText, proposalTitle, VERDICTS, type FeedbackContext, type FeedbackDraft, type PickedElement, type Verdict } from "@/lib/feedback.ts";
+import { browserSummary, clip, describeElement, draftProblems, FEEDBACK_KINDS, fitWithin, LIMITS, MAX_SCREENSHOT_BYTES, newRecordId, proposalText, proposalTitle, VERDICTS, type FeedbackContext, type FeedbackDraft, type PickedElement, type Verdict } from "@/lib/feedback.ts";
+import { isConfigured } from "@/lib/feedback-config.ts";
 import { SCENARIOS } from "@/lib/scenarios.ts";
 import { useStore } from "@/lib/store.tsx";
 
@@ -28,17 +29,58 @@ const DECIDE_EVENT = "ab-containers:decide";
 
 const EMPTY: FeedbackDraft = { kind: "bug", title: "", note: "", name: "", verdict: "" };
 
-/** The block a "Proposed" tag sits in, and its words without the tag or its popover. */
-function proposalBlock(tag: Element): { block: Element; text: string } {
-  const block = tag.closest("p, li, td, th, .cx-qbox, .cx-spread, section") ?? tag.parentElement ?? tag;
-  const copy = block.cloneNode(true) as Element;
-  copy.querySelectorAll(".q-wrap").forEach((n) => n.remove());
-  return { block, text: copy.textContent ?? "" };
+/** Text that is never read into a record: the tag itself and its popover, and anything a
+ *  person can type into. */
+const NOT_PROPOSAL_TEXT = ".q-wrap, input, textarea, select, [contenteditable]";
+
+/** The visible words inside `root`, skipping NOT_PROPOSAL_TEXT. Walks the text nodes rather
+ *  than reading textContent, which would include a controlled textarea's typed value. */
+function wordsIn(root: Element): string {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.parentElement?.closest(NOT_PROPOSAL_TEXT)) parts.push(n.nodeValue ?? "");
+  }
+  return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
-/** Open the feedback panel to decide on the proposal this tag belongs to. */
-export function askForDecision(tag: Element) {
-  window.dispatchEvent(new CustomEvent(DECIDE_EVENT, { detail: tag }));
+/** The proposal a "Proposed" tag belongs to: the nearest block around the tag that has words
+ *  of its own, those words, and the tag's own qualifier ("Proposed · two days"). */
+function proposalFor(button: Element): { block: Element; text: string; tag: HTMLElement | null } {
+  const wrap = button.closest(".q-wrap") ?? button;
+  const tag = wrap.querySelector<HTMLElement>(".cx-q");
+  const qualifier = (tag?.textContent ?? "").replace(/^\s*Proposed\s*[·:]?\s*/i, "").trim();
+  let block: Element = wrap.parentElement ?? wrap;
+  for (let i = 0; i < 4 && wordsIn(block).length < 12 && block.parentElement && !block.matches("main, body"); i++) {
+    block = block.parentElement;
+  }
+  const words = wordsIn(block);
+  const text = qualifier && !words.includes(qualifier) ? `${words} (${qualifier})` : words;
+  return { block, text: text.trim(), tag };
+}
+
+/** Open the feedback panel to decide on the proposal this button's tag belongs to. */
+export function askForDecision(button: Element) {
+  window.dispatchEvent(new CustomEvent(DECIDE_EVENT, { detail: button }));
+}
+
+/** Redraw a picture: at most MAX_SCREENSHOT_SIDE on its longest side and MAX_SCREENSHOT_BYTES
+ *  in size. Only pixels survive, so a photo's EXIF data (where and when it was taken, the
+ *  phone) is left behind. PNG keeps a screenshot sharp; a photo becomes JPEG. */
+async function redraw(source: CanvasImageSource, width: number, height: number, preferPng: boolean): Promise<Blob> {
+  for (const side of [1920, 1440, 1080]) {
+    const size = fitWithin(width, height, side);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    canvas.getContext("2d")!.drawImage(source, 0, 0, size.width, size.height);
+    const tries: [string, number?][] = preferPng ? [["image/png"], ["image/jpeg", 0.85]] : [["image/jpeg", 0.85], ["image/jpeg", 0.7]];
+    for (const [type, quality] of tries) {
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, quality));
+      if (blob && blob.size <= MAX_SCREENSHOT_BYTES) return blob;
+    }
+  }
+  throw new Error("The picture is too large to send, even made smaller.");
 }
 
 /** The demo's own controls are not what anyone is giving feedback on. */
@@ -100,15 +142,7 @@ async function captureTab(): Promise<Blob> {
     video.muted = true;
     await video.play();
     await new Promise((r) => requestAnimationFrame(() => r(null)));
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d")!.drawImage(video, 0, 0);
-    const png = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
-    if (png && png.size <= MAX_SCREENSHOT_BYTES) return png;
-    const jpeg = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.82));
-    if (!jpeg) throw new Error("The browser could not make a picture of the tab.");
-    return jpeg;
+    return await redraw(video, video.videoWidth, video.videoHeight, true);
   } finally {
     stream.getTracks().forEach((t) => t.stop());
   }
@@ -127,21 +161,33 @@ export function Feedback() {
   const [preview, setPreview] = useState<string | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
-  const [configured, setConfigured] = useState<boolean | null>(null);
+  const configured = isConfigured();
   const titleRef = useRef<HTMLInputElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const startRef = useRef<HTMLButtonElement | null>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
   const byKeyboard = useRef(false);
+  /** The record's id, made once per piece of feedback so a retry writes the same record. */
+  const recordId = useRef<string | null>(null);
+  const attempted = useRef(false);
 
-  const stop = useCallback(() => {
+  /** Close the panel. A typed bug or missing-feature note is kept for next time unless it was
+   *  sent; an answer to a proposal belongs to that proposal, so it is cleared. */
+  const stop = useCallback((sent = false) => {
     setMode("idle");
     setProposal("");
-    setDraft((d) => ({ ...EMPTY, name: d.name }));
+    setDraft((d) => (sent || d.kind === "proposal" ? { ...EMPTY, name: d.name } : d));
+    if (sent) {
+      recordId.current = null;
+      attempted.current = false;
+      setImage(null);
+    }
     setHover(null);
     setBox(null);
     setPicked(null);
-    setImage(null);
     setProblems([]);
-    startRef.current?.focus();
+    (returnTo.current ?? startRef.current)?.focus();
+    returnTo.current = null;
   }, []);
 
   const choose = useCallback((el: Element | null) => {
@@ -153,8 +199,11 @@ export function Feedback() {
   // A "Proposed" tag asks for a decision: skip picking, the tag's block is the subject.
   useEffect(() => {
     const onDecide = (e: Event) => {
-      const tag = (e as CustomEvent<Element>).detail;
-      const { block, text } = proposalBlock(tag);
+      const { block, text, tag } = proposalFor((e as CustomEvent<Element>).detail);
+      returnTo.current = tag;
+      recordId.current = null;
+      attempted.current = false;
+      setImage(null);
       setProposal(proposalText(text));
       setDraft((d) => ({ ...EMPTY, name: d.name, kind: "proposal", title: proposalTitle(text) }));
       setPicked(block);
@@ -238,16 +287,35 @@ export function Feedback() {
     };
   }, [mode, picked]);
 
+  // The panel is modal: Tab stays inside it and Esc closes it, wherever focus is.
   useEffect(() => {
     if (mode !== "writing") return;
     setDraft((d) => ({ ...d, name: d.name || readName() }));
     titleRef.current?.focus();
-    let live = true;
-    import("@/lib/feedback-firebase.ts").then((m) => live && setConfigured(m.isConfigured()));
-    return () => {
-      live = false;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        stop();
+        return;
+      }
+      if (e.key !== "Tab" || !formRef.current) return;
+      const items = Array.from(formRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea, select, a[href]"))
+        .filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const inside = formRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-  }, [mode]);
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [mode, stop]);
 
   useEffect(() => {
     if (!image) {
@@ -262,7 +330,11 @@ export function Feedback() {
   const context = (): FeedbackContext => {
     const scenario = SCENARIOS.find((x) => x.id === state.scenario);
     let element: PickedElement | null = null;
-    if (picked) element = describeElement(picked, (picked as HTMLElement).innerText ?? picked.textContent ?? "");
+    if (picked) {
+      // For a proposal, the issue quotes exactly the words the panel showed.
+      element = describeElement(picked, draft.kind === "proposal" ? proposal : (picked as HTMLElement).innerText ?? "");
+      if (draft.kind === "proposal") element.text = clip(proposal, LIMITS.text);
+    }
     return {
       page: pathname + (typeof window === "undefined" ? "" : window.location.search),
       role: roleFor(pathname),
@@ -271,7 +343,7 @@ export function Feedback() {
       theme: state.demo.theme,
       element,
       viewport: `${window.innerWidth}×${window.innerHeight}`,
-      userAgent: navigator.userAgent,
+      userAgent: browserSummary(navigator.userAgent),
     };
   };
 
@@ -290,12 +362,20 @@ export function Feedback() {
     }
   };
 
-  const onAttach = (file: File | undefined) => {
+  const onAttach = async (file: File | undefined) => {
     if (!file) return;
-    if (!isScreenshotType(file.type)) return setProblems(["The picture must be a PNG, JPEG or WebP image."]);
-    if (file.size > MAX_SCREENSHOT_BYTES) return setProblems(["The picture is larger than 5 MB. Try a smaller one."]);
-    setProblems([]);
-    setImage(file);
+    if (!file.type.startsWith("image/")) return setProblems(["That isn't a picture. Attach a PNG, JPEG or WebP image."]);
+    try {
+      const bitmap = await createImageBitmap(file);
+      try {
+        setImage(await redraw(bitmap, bitmap.width, bitmap.height, file.type === "image/png"));
+      } finally {
+        bitmap.close();
+      }
+      setProblems([]);
+    } catch {
+      setProblems(["This browser can't read that picture. Try a PNG or JPEG screenshot."]);
+    }
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -304,14 +384,19 @@ export function Feedback() {
     setProblems(found);
     if (found.length) return;
     setSending(true);
+    recordId.current ??= newRecordId((n) => crypto.getRandomValues(new Uint8Array(n)));
+    const retry = attempted.current;
+    attempted.current = true;
     try {
       const { sendFeedback } = await import("@/lib/feedback-firebase.ts");
-      await sendFeedback(draft, context(), image);
+      const { screenshot } = await sendFeedback(recordId.current, draft, context(), image, retry);
+      const kind = draft.kind;
       keepName(draft.name.trim());
-      stop();
-      toast(draft.kind === "proposal"
-        ? "Thank you. Your answer was sent and will appear as a GitHub issue for the maintainers to record."
-        : "Thank you. Your feedback was sent and will appear as a GitHub issue in a minute or two.");
+      stop(true);
+      const sent = kind === "proposal"
+        ? "Thank you. Your answer was sent and will appear as a GitHub issue for the maintainers to confirm with you."
+        : "Thank you. Your feedback was sent and will appear as a GitHub issue in a minute or two.";
+      toast(screenshot === "failed" ? `${sent} The screenshot didn't upload, so the issue will go without it.` : sent);
     } catch (err) {
       setProblems([err instanceof Error && err.name === "FeedbackError" ? err.message : "It didn't send. Check your connection and try again; your note is still here."]);
     } finally {
@@ -325,6 +410,7 @@ export function Feedback() {
     <>
       <button ref={startRef} type="button" className="demo-btn" data-feedback-ui aria-pressed={mode !== "idle"} onClick={(e) => {
         if (mode !== "idle") return stop();
+        returnTo.current = null;
         byKeyboard.current = e.detail === 0; // a click from Enter or Space has no pointer clicks
         setMode("picking");
       }}>
@@ -338,24 +424,24 @@ export function Feedback() {
           <span><b>Point at what your feedback is about</b> and click it. Keyboard: Tab to it and press Enter. Esc cancels.</span>
           <span className="fb-hint-actions">
             <button type="button" className="demo-btn" onClick={() => choose(null)}>The whole page</button>
-            <button type="button" className="demo-btn" onClick={stop}>Cancel</button>
+            <button type="button" className="demo-btn" onClick={() => stop()}>Cancel</button>
           </span>
         </div>
       )}
 
       {mode === "writing" && (
-        <div className="demo-panel" data-feedback-ui onClick={(e) => { if (e.target === e.currentTarget) stop(); }} onKeyDown={(e) => { if (e.key === "Escape") stop(); }}>
-          <form className="demo-panel-in fb-form" role="dialog" aria-modal="true" aria-labelledby="fb-title" onSubmit={onSubmit} noValidate>
+        <div className="demo-panel" data-feedback-ui onClick={(e) => { if (e.target === e.currentTarget) stop(); }}>
+          <form ref={formRef} className="demo-panel-in fb-form" role="dialog" aria-modal="true" aria-labelledby="fb-title" onSubmit={onSubmit} noValidate>
             <div className="demo-spread">
               <h2 id="fb-title">{draft.kind === "proposal" ? "Should the app do this?" : "Feedback on this screen"}</h2>
-              <button type="button" className="demo-btn" onClick={stop}>Close</button>
+              <button type="button" className="demo-btn" onClick={() => stop()}>Close</button>
             </div>
             {draft.kind === "proposal" && (
               <blockquote className="fb-proposal">{proposal || "This screen shows something the scope pack only proposed."}</blockquote>
             )}
             <p className="demo-muted">
               {draft.kind === "proposal" ? <>The scope pack proposed this; it needs a yes or no from the product owners. </> : picked ? <>About: <b>{pickedName(picked)}</b>. </> : <>About the whole page. </>}
-              This becomes a <b>public</b> issue on the project&apos;s GitHub, with the page, the person you&apos;re playing and the moment of the year added for you.
+              This becomes a <b>public</b> issue on the project&apos;s GitHub. Added for you: the page, the person you&apos;re playing, the moment of the year, what you picked, and your browser and window size (such as &ldquo;Chrome 131 on macOS, 1280×800&rdquo;).
             </p>
 
             {configured === false && <p className="fb-problem" role="alert">Feedback isn&apos;t switched on for this copy of the demo, so nothing can be sent from here.</p>}
@@ -384,12 +470,12 @@ export function Feedback() {
               <textarea rows={6} value={draft.note} maxLength={4000} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
             </label>
 
-            <label className="fb-field">Your name <span className="demo-muted">Optional. Shown on the public issue.</span>
+            <label className="fb-field">Your name <span className="demo-muted">Optional. Shown on the public issue{draft.kind === "proposal" ? ". A maintainer will confirm your answer with you before it is recorded." : "."}</span>
               <input value={draft.name} maxLength={80} autoComplete="name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             </label>
 
             <div className="fb-shot">
-              <span className="fb-label">Screenshot <span className="demo-muted">Optional. Also public: don&apos;t include real people&apos;s details.</span></span>
+              <span className="fb-label">Screenshot <span className="demo-muted">Optional. Also public: don&apos;t include real people&apos;s details. Pictures are made smaller, and a photo&apos;s location data is removed.</span></span>
               {preview ? (
                 <div className="fb-preview">
                   <img src={preview} alt="The screenshot that will be sent" />
