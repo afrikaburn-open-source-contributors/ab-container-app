@@ -3,7 +3,8 @@
 /* Building blocks from the wireframes (screens-common.js), as React components on the design system's cx-* classes. */
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode, useId } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, useId } from "react";
+import { placePopover } from "@/lib/popover.ts";
 import { QUESTIONS, Q_STATUS_LABEL } from "@/lib/questions.ts";
 import { askForDecision } from "./feedback.tsx";
 
@@ -236,15 +237,47 @@ const mark = (code: string) => {
 /** A tag for an open product question. Opens the question's answer in a small popover. */
 export function Q({ code, text }: { code: string; text?: string }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLSpanElement>(null);
   const q = QUESTIONS[code];
   const st = q?.status;
+
+  useLayoutEffect(() => {
+    if (!open || !btn.current || !pop.current) return;
+    const b = btn.current.getBoundingClientRect();
+    const p = pop.current.getBoundingClientRect();
+    setPos(placePopover(b, p, { width: window.innerWidth, height: window.innerHeight }));
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => { setOpen(false); setPos(null); };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!btn.current?.contains(t) && !pop.current?.contains(t)) close();
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { close(); btn.current?.focus(); } };
+    const onScroll = (e: Event) => { if (!pop.current?.contains(e.target as Node)) close(); };
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", close);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", close);
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
     <span className="q-wrap">
-      <button type="button" className={`cx-q${st ? ` cx-q--${st}` : ""}`} onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button ref={btn} type="button" className={`cx-q${st ? ` cx-q--${st}` : ""}`} onClick={() => { setOpen(!open); setPos(null); }} aria-expanded={open}>
         {code === "P" ? "Proposed" : mark(code) + code}{text ? ` · ${text}` : ""}
       </button>
       {open && q ? (
-        <span className="q-pop" role="note">
+        <span ref={pop} className="q-pop" role="note" style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: "hidden" }}>
           <b>{code === "P" ? "Proposed" : `${code} · ${q.title}`}</b>
           {st ? <em> {Q_STATUS_LABEL[st]}</em> : null}
           <span className="q-q">{q.question}</span>

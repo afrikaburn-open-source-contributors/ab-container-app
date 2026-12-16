@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { linePrice, cardFee, LEG, STORAGE_YEAR } from "../src/lib/price.ts";
 import { rand } from "../src/lib/format.ts";
+import { placePopover } from "../src/lib/popover.ts";
 import { CONVOY_UNITS, nextDay, reducer } from "../src/lib/reducer.ts";
 import { buildScenario, SCENARIOS } from "../src/lib/scenarios.ts";
 import { allowedPostStorage, defaultPostStorage, isPaid, payable, paymentStatus, requestFor, usedUnits } from "../src/lib/model.ts";
@@ -213,4 +214,15 @@ test("the demo clock moves to the next day past midnight", () => {
   assert.equal(nextDay("Tue 27 Apr", 2027), "Wed 28 Apr");
   assert.equal(nextDay("Fri 30 Apr", 2027), "Sat 1 May");
   assert.equal(nextDay("not a day", 2027), "not a day");
+});
+
+test("a question popover stays inside the window", () => {
+  const view = { width: 400, height: 800 };
+  const pop = { width: 320, height: 200 };
+  // A tag near the right edge: the popover moves left to fit.
+  assert.deepEqual(placePopover({ left: 360, top: 100, bottom: 120 }, pop, view), { left: 72, top: 124 });
+  // A tag near the bottom: the popover opens above it.
+  assert.deepEqual(placePopover({ left: 10, top: 700, bottom: 720 }, pop, view), { left: 10, top: 496 });
+  // A tag at the left edge keeps a margin.
+  assert.equal(placePopover({ left: 0, top: 100, bottom: 120 }, pop, view).left, 8);
 });
