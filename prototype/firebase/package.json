@@ -10,10 +10,10 @@
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "firebase": "13.5.0",
     "firebase-tools": "15.39.0",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2"
   },
   "packageManager": "pnpm@10.30.0",
   "engines": {
