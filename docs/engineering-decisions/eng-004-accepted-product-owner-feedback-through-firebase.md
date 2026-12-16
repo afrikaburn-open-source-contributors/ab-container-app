@@ -1,7 +1,7 @@
 # ENG-004: Product owner feedback from the demo, through Firebase, as GitHub issues
 Date: 2026-12-15
 Owner: Beyers (maintainer)
-Status: proposed
+Status: accepted
 Related: [ENG-003](eng-003-accepted-a-clickable-demo-on-github-pages.md) (the demo this changes), [`AGENTS.md`](../../AGENTS.md) §Requirements and specifications ("Proposed items go to the product owners for feedback"), [`docs/triage.md`](../triage.md) (`needs-decision`), [`../compliance-and-incident-response.md`](../compliance-and-incident-response.md)
 
 ## Context
@@ -149,7 +149,7 @@ site can be read by anyone.
 
 ## Follow-up
 
-A maintainer, once this is accepted, in this order (the demo gets the Firebase settings
+A maintainer, in this order (the demo gets the Firebase settings
 last, so nothing is open to the public before it is protected):
 
 1. **Creates the GitHub App** on the organisation: Issues read and write, Metadata read, no

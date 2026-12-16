@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Cloud Storage rules for the demo's product owner feedback (ENG-004:
-// docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md).
+// docs/engineering-decisions/eng-004-accepted-product-owner-feedback-through-firebase.md).
 //
 // The browser writes the feedback record to Firestore first, with `screenshot` set to the
 // file's path, and then uploads that one file. So an upload is accepted only when:

@@ -1,7 +1,7 @@
 # Feedback to GitHub issues
 
 Three Cloud Functions (2nd gen, Node 22) for the clickable demo's feedback button
-([ENG-004](../../../docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md)).
+([ENG-004](../../../docs/engineering-decisions/eng-004-accepted-product-owner-feedback-through-firebase.md)).
 The record's shape is set by [`prototype/src/lib/feedback.ts`](../../src/lib/feedback.ts).
 
 - **`feedbackToIssue`**: when the demo writes a record to Firestore at `feedback/{id}`,
