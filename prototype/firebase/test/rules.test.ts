@@ -455,8 +455,24 @@ describe("storage: the metadata on an upload", () => {
     await assertSucceeds(upload(pngPath, png, "image/png"));
   });
 
+  // What Firebase's real service sets on every upload before the rules run (seen on a real
+  // upload to the demo project). The emulator leaves both empty, so they are sent here.
+  test("accepts the disposition and encoding Firebase's service sets itself", async () => {
+    await assertSucceeds(
+      upload(pngPath, png, "image/png", {
+        contentDisposition: "inline; filename*=utf-8''screenshot.png",
+        contentEncoding: "identity",
+      }),
+    );
+  });
+
   test("rejects a contentDisposition", async () => {
     await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "attachment; filename=a.html" }));
+  });
+
+  test("rejects an inline disposition that names another file", async () => {
+    await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "inline; filename*=utf-8''invoice.html" }));
+    await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "attachment; filename*=utf-8''screenshot.png" }));
   });
 
   test("rejects a contentEncoding", async () => {

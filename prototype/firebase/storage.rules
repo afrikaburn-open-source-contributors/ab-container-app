@@ -40,7 +40,7 @@ service firebase.storage {
         // MAX_SCREENSHOT_BYTES: at most 2 MB.
         && request.resource.size <= 2 * 1024 * 1024
         && matchingType(file, request.resource.contentType)
-        && noExtraMetadata()
+        && noExtraMetadata(file)
         && recordNamesFile(id, file)
         && withinQuota();
     }
@@ -61,12 +61,16 @@ service firebase.storage {
     return request.resource.get(field, null) in [null, ''];
   }
 
-  // Only contentType, which matchingType checks. The emulator doesn't pass cacheControl or
-  // contentLanguage to the rules, so the tests can't prove those two; the checks stand for
-  // the real service.
-  function noExtraMetadata() {
-    return unset('contentDisposition')
-      && unset('contentEncoding')
+  // Only contentType, which matchingType checks, plus the two values Firebase's own service
+  // fills in on every upload before these rules run: an inline disposition naming the file
+  // itself, and the "identity" encoding. Nothing a browser can choose gets through: no other
+  // download name, no attachment, no gzip. (The emulator leaves both empty, so the tests
+  // send them explicitly.) The emulator doesn't pass cacheControl or contentLanguage to the
+  // rules, so the tests can't prove those two; the checks stand for the real service.
+  function noExtraMetadata(file) {
+    return (unset('contentDisposition')
+            || request.resource.contentDisposition == "inline; filename*=utf-8''" + file)
+      && (unset('contentEncoding') || request.resource.contentEncoding == 'identity')
       && unset('cacheControl')
       && unset('contentLanguage')
       && request.resource.get('metadata', {}).size() == 0;
