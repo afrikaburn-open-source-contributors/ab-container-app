@@ -13,12 +13,12 @@ weighed:
 | `storage.rules` | The browser may upload the one screenshot a record names, after the record: 2 MB at most, an image, no other metadata, and only while all screenshots together stay within 500 MB. Nothing else. |
 | `firebase.json`, `.firebaserc` | The project (`ab-container-demo`), Firestore in `africa-south1`, the rules, the function and the emulators. |
 | `firestore.indexes.json` | No indexes: nothing queries the records from the browser. |
-| `functions/` | The Cloud Function that files the issues. |
+| `functions/` | The Cloud Functions that file the issues, and replace each screenshot's download token and count its size. |
 | `test/rules.test.ts` | The rules, tested against the Firestore and Storage emulators. |
 | `package.json` | The test tooling only. Nothing here ships to the browser. |
 
 The 500 MB quota is checked against a running total the function keeps in Firestore at
-`meta/usage` (`bytes`): it adds each stored screenshot and takes off each one it deletes.
+`meta/usage` (`bytes`): it adds each stored screenshot and takes off each one that is deleted.
 Before the first screenshot there is no total, and uploads are allowed.
 
 The record's shape and limits are set by [`../src/lib/feedback.ts`](../src/lib/feedback.ts).
@@ -63,6 +63,10 @@ A maintainer's step, done by hand from this folder after the change is merged:
 ```bash
 npx firebase-tools@15.39.0 deploy --only firestore:rules,storage
 ```
+
+Deploy the functions in the same sitting ([`functions/README.md`](functions/README.md)):
+until they run, an uploaded screenshot keeps the download token its uploader was given and
+nothing counts towards the 500 MB.
 
 The Storage rules read Firestore, and in a real project that needs a permission the
 first deploy offers to grant: say yes. After deploying, upload one screenshot through the

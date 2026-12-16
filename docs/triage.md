@@ -6,7 +6,7 @@
 | **Doc status**         | Active                              |
 | **Normative language** | Descriptive only                    |
 | **Requirement IDs**    | N/A — operational                   |
-| **Owner / Updated**    | Repo maintainers, 2026-12-13        |
+| **Owner / Updated**    | Repo maintainers, 2026-12-16        |
 
 How issues are labelled, and the routine for triaging them.
 
@@ -72,6 +72,26 @@ finding. "Needs a human" with no evidence of looking is not.
 
 Every triage comment carries a **`Cause:`** line: a mechanism with a file and line,
 the commit that already fixed it, or what was checked and ruled out.
+
+## Feedback from the demo
+
+The clickable demo's Feedback button files issues itself
+([ENG-004](engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md)).
+They end with "Sent from the clickable demo's feedback button" and a feedback id. Anyone
+who opens the demo can send one, so:
+
+- **The name on it is not verified.** "Name given (not verified)" is what the sender
+  typed. Treat the issue as a report from someone, not from that person.
+- **An answer to a "Proposed" tag is not a decision.** Before a `needs-decision` issue
+  from the demo becomes a decision record, a maintainer confirms the answer with the
+  product owner it names, outside GitHub (in person, or the channel they already use).
+  The decision record says how it was confirmed.
+- **Spam or abuse** is closed as `status: wontfix`. If it must not stay public, follow
+  the takedown steps in
+  [`prototype/firebase/functions/README.md`](../prototype/firebase/functions/README.md),
+  which also removes the screenshot.
+- **Held feedback**: after 30 issues in a day the rest wait in Firestore as
+  `status: "held"`. Read them in the console and file the real ones by hand.
 
 If an issue contains personal information that should not be public, report it
 privately ([`SECURITY.md`](../SECURITY.md)) rather than commenting. Editing it out

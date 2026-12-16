@@ -53,13 +53,18 @@ tag also has **Decide on this proposal**, to say whether the app should do it.
 
 What you send becomes a **public** GitHub issue on this repository, labelled for triage
 (`needs-decision` for proposals). The page, the person you are playing, the moment of the
-year and the picked element are added for you; an input's contents never are. A
-screenshot is optional: capture this tab, or attach a picture.
+year and the picked element are added for you, and so are your browser and window size
+("Chrome 131 on macOS", "1280×800"); an input's contents never are. A screenshot is
+optional: capture this tab, or attach a picture. Either is redrawn before it is sent, so
+a photo's location data stays on your device. The name you give is shown on the issue as
+not verified.
 
 Without the `NEXT_PUBLIC_FIREBASE_*` settings (a local copy, a fork) the panel says feedback
-isn't switched on and sends nothing. To try it against the real project locally, put the
-values from the repository's Actions variables in `prototype/.env.local`. The Firebase rules,
-their tests and the function that files the issues are in [`firebase/`](firebase/README.md).
+isn't switched on and sends nothing. Don't point a local copy at the real project to try
+it: every message would file a real, public issue and use up one of the day's 30, and once
+App Check is enforced the project refuses writes from anywhere but the published demo
+anyway. Test the rules with the emulators instead. The Firebase rules, their tests and the
+functions that file the issues are in [`firebase/`](firebase/README.md).
 
 ## What it leaves out
 
