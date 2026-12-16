@@ -1,0 +1,105 @@
+rules_version = '2';
+
+// Firestore rules for the demo's product owner feedback (ENG-004:
+// docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md).
+//
+// The browser can do one thing: create a feedback record. It cannot read, list, change or
+// delete one, its own included. It writes the record first, with `screenshot` set to the
+// path of the file it is about to upload, and storage.rules accepts that upload only
+// because this record names it. The Cloud Function in functions/ reads the records with
+// the Admin SDK, which these rules don't apply to; it may change a record's status, never
+// its `screenshot`.
+//
+// meta/ is the function's: meta/usage holds the running total of screenshot bytes that
+// storage.rules checks the 500 MB quota against. The browser can't read or write it.
+//
+// There is no sign-in, so nothing here looks at request.auth. App Check, which keeps out
+// requests that don't come from the demo, is switched on in the Firebase console, not here.
+//
+// The shape and every number below come from ../src/lib/feedback.ts (buildRecord and
+// LIMITS). That file is the contract: change one and change the other. The tests in
+// test/rules.test.ts build their records with buildRecord, so they fail if the two drift.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /feedback/{id} {
+      // Create only, and only a record of exactly the right shape. Read, list, update and
+      // delete have no rule, so they are denied.
+      allow create: if validFeedback(request.resource.data, id);
+    }
+
+    // Anything else in the database is denied, meta/usage included: no rule matches it.
+  }
+
+  // A string of min..max characters.
+  function text(value, min, max) {
+    return value is string && value.size() >= min && value.size() <= max;
+  }
+
+  // A map with exactly these keys, no more and no fewer.
+  function exactly(value, keys) {
+    return value is map && value.keys().hasAll(keys) && value.keys().hasOnly(keys);
+  }
+
+  function validFeedback(d, id) {
+    return exactly(d, ['kind', 'title', 'note', 'name', 'verdict', 'context', 'screenshot',
+                       'status', 'createdAt'])
+      // The client trims the title; the trim here stops a title of only spaces.
+      && text(d.title, 3, 120) && d.title.trim().size() >= 3   // MIN_TITLE, LIMITS.title
+      && text(d.name, 0, 80)                                   // LIMITS.name
+      && validKind(d)
+      && validContext(d.context)
+      && validScreenshot(d.screenshot, id)
+      // A new record always starts as "new"; the function moves it on.
+      && d.status == 'new'
+      // The server's clock, from serverTimestamp(), never the browser's.
+      && d.createdAt == request.time;
+  }
+
+  // A bug or something missing needs a note and has no verdict. A proposal needs a verdict
+  // and its note is optional (draftProblems in feedback.ts says the same to the person).
+  function validKind(d) {
+    return (d.kind in ['bug', 'missing']
+            && text(d.note, 1, 4000) && d.note.trim().size() >= 1   // LIMITS.note
+            && d.verdict == '')
+        || (d.kind == 'proposal'
+            && text(d.note, 0, 4000)                                 // LIMITS.note
+            && d.verdict in ['yes', 'no', 'discuss']);
+  }
+
+  // Where the person was in the demo when they wrote it. LIMITS.page to LIMITS.userAgent.
+  function validContext(c) {
+    return exactly(c, ['page', 'role', 'moment', 'clock', 'theme', 'element', 'viewport',
+                       'userAgent'])
+      && text(c.page, 0, 300)
+      && text(c.role, 0, 40)
+      && text(c.moment, 0, 80)
+      && text(c.clock, 0, 40)
+      && c.theme in ['light', 'dark']
+      && validElement(c.element)
+      && text(c.viewport, 0, 20)
+      && text(c.userAgent, 0, 400);
+  }
+
+  // The element the person picked, if they picked one. Never an input's value: the
+  // record has no field for it. LIMITS.selector to LIMITS.label.
+  function validElement(e) {
+    return e == null
+      || (exactly(e, ['selector', 'text', 'tag', 'label'])
+          && text(e.selector, 0, 500)
+          && text(e.text, 0, 300)
+          && text(e.tag, 0, 30)
+          && text(e.label, 0, 200));
+  }
+
+  // No screenshot, or the one about to be uploaded for this record (screenshotPath in
+  // feedback.ts). It can't name another record's file, so it can't open the way for an
+  // upload anywhere else (storage.rules).
+  function validScreenshot(s, id) {
+    return s == null
+      || s in ['feedback/' + id + '/screenshot.png',
+               'feedback/' + id + '/screenshot.jpg',
+               'feedback/' + id + '/screenshot.webp'];
+  }
+}

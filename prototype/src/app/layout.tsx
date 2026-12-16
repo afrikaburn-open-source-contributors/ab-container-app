@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AfrikaBurn Containers · clickable demo",
-  description: "A clickable demo of the AfrikaBurn Container App for product owners. Sample data only: nothing is saved or sent.",
+  description: "A clickable demo of the AfrikaBurn Container App for product owners. Sample data only: nothing is saved or sent, except feedback you choose to send.",
   robots: { index: false, follow: false },
 };
 

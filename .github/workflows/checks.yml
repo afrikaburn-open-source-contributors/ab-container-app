@@ -78,3 +78,51 @@ jobs:
 
       # Types, the rules behind each status, and the static build (ENG-003).
       - run: pnpm check
+
+  feedback:
+    name: feedback backend
+    runs-on: ubuntu-latest
+    # A title or description edit changes no code.
+    if: github.event.action != 'edited'
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # pnpm/action-setup v6.1.1 (reads the pnpm version from prototype/firebase/package.json)
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          package_json_file: prototype/firebase/package.json
+
+      # actions/setup-node v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: prototype/firebase/pnpm-lock.yaml
+
+      # actions/setup-java v5.7.0 (the Firestore and Storage emulators run on Java)
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The security rules are the boundary (ENG-004): every rule has a test that the
+      # emulators run, accepting the one valid shape and refusing everything else.
+      - name: Test the Firestore and Storage rules
+        working-directory: prototype/firebase
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test:rules
+
+      # The function that files GitHub issues. npm, because Cloud Functions builds from
+      # package-lock.json. --ignore-scripts: no package's install script runs here.
+      - name: Test and build the issue function
+        working-directory: prototype/firebase/functions
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm test
+          npm run build

@@ -1,0 +1,13 @@
+# A single package, not a workspace: this file only holds pnpm settings.
+# Wait two days before installing a newly published version, so a compromised release has
+# time to be noticed and pulled (the same cooldown as .github/dependabot.yml).
+minimumReleaseAge: 2880
+# Three install scripts the rules tests don't need. @firebase/util writes defaults for server
+# builds and protobufjs checks its own version, as in ../pnpm-workspace.yaml. re2 compiles a
+# native regex engine for superstatic, the Hosting emulator we don't run; it is optional
+# there, and superstatic falls back to re2js without it.
+# They stay off; listing them makes that a decision, not a warning.
+ignoredBuiltDependencies:
+  - "@firebase/util"
+  - protobufjs
+  - re2

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, useId } from "react";
 import { placePopover } from "@/lib/popover.ts";
 import { QUESTIONS, Q_STATUS_LABEL } from "@/lib/questions.ts";
+import { askForDecision } from "./feedback.tsx";
 
 const PATHS: Record<string, string> = {
   back: '<path d="m15 18-6-6 6-6"/>',
@@ -282,6 +283,10 @@ export function Q({ code, text }: { code: string; text?: string }) {
           <span className="q-q">{q.question}</span>
           {q.answer ? <span className="q-a">{q.answer}</span> : null}
           {q.decision ? <span className="q-d">{q.decision}</span> : null}
+          {code === "P" ? (
+            // Product owner feedback (ENG-004): answer the proposal; it becomes a needs-decision issue.
+            <button type="button" className="q-decide" onClick={(e) => { setOpen(false); askForDecision(e.currentTarget); }}>Decide on this proposal</button>
+          ) : null}
         </span>
       ) : null}
     </span>
