@@ -6,7 +6,7 @@
 | **Doc status**         | Active                                                     |
 | **Normative language** | Descriptive only                                           |
 | **Requirement IDs**    | N/A — index; each record cites what it is constrained by   |
-| **Owner / Updated**    | Repo maintainers, 2026-12-15                               |
+| **Owner / Updated**    | Repo maintainers, 2026-12-16                               |
 
 This folder records **engineering** decisions: how the app is built. Stack, hosting,
 libraries, subsystem design, delivery tactics.
@@ -25,6 +25,21 @@ requirement or a product decision, link to it.
 `ENG-NNN`, in files named `eng-NNN-<status>-<short-title>.md`. The `ENG-` prefix
 keeps these apart from the product decision records, which have their own numbers:
 `ENG-001` and "Decision 001" are never the same decision.
+
+## Status
+
+**Merging a record's pull request accepts it.** So a pull request that adds a record
+names it `accepted` (in the file name, its `Status:` line and both tables below) before it
+is merged, and no follow-up pull request is needed to flip it. Reviewers review it as an
+accepted decision.
+
+Merge a record as `proposed` only when it is meant to stay open after merging, waiting
+for something named in the record. Change its status later in the pull request that
+settles it. `rejected` and `superseded` are set the same way, in the pull request that
+rejects or replaces the record.
+
+This is for engineering records only. A product decision record is accepted by the
+product owners, not by a merge ([`GOVERNANCE.md`](../../GOVERNANCE.md)).
 
 ## The first one
 
@@ -47,7 +62,7 @@ When `ENG-001` is accepted, the same pull request (or the next) adds:
 | 001 | Stack and hosting (reserved, not yet written) | — | — |
 | [002](eng-002-accepted-sign-in-and-camp-data-from-the-contributors-app.md) | Sign-in and camp data come from the Contributors App | accepted | 2026-12-13 |
 | [003](eng-003-accepted-a-clickable-demo-on-github-pages.md) | A clickable demo for the product owners, hosted on GitHub Pages | accepted | 2026-12-15 |
-| [004](eng-004-proposed-product-owner-feedback-through-firebase.md) | Product owner feedback from the demo, through Firebase, as GitHub issues | proposed | 2026-12-15 |
+| [004](eng-004-accepted-product-owner-feedback-through-firebase.md) | Product owner feedback from the demo, through Firebase, as GitHub issues | accepted | 2026-12-15 |
 
 ## Template
 
@@ -75,4 +90,4 @@ Related: <requirement IDs, decision records, specifications>
 | ENG-001 | Stack and hosting | _not yet written_ |
 | ENG-002 | Sign-in and camp data come from the Contributors App | accepted |
 | ENG-003 | A clickable demo for the product owners, hosted on GitHub Pages | accepted |
-| ENG-004 | Product owner feedback from the demo, through Firebase, as GitHub issues | proposed |
+| ENG-004 | Product owner feedback from the demo, through Firebase, as GitHub issues | accepted |

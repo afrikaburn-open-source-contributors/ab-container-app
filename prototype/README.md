@@ -10,7 +10,7 @@ a throwaway, and none of its code is meant to become the app
 ([ENG-003](../docs/engineering-decisions/eng-003-accepted-a-clickable-demo-on-github-pages.md)).
 The one exception is the **Feedback** button: what a product owner sends from it goes to a
 Firebase project of its own and becomes a GitHub issue
-([ENG-004](../docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md)).
+([ENG-004](../docs/engineering-decisions/eng-004-accepted-product-owner-feedback-through-firebase.md)).
 Specifications, not this demo, say what the app does.
 
 Once a maintainer turns GitHub Pages on, `main` publishes it at

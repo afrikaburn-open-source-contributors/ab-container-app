@@ -76,7 +76,7 @@ the commit that already fixed it, or what was checked and ruled out.
 ## Feedback from the demo
 
 The clickable demo's Feedback button files issues itself
-([ENG-004](engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md)).
+([ENG-004](engineering-decisions/eng-004-accepted-product-owner-feedback-through-firebase.md)).
 They end with "Sent from the clickable demo's feedback button" and a feedback id. Anyone
 who opens the demo can send one, so:
 

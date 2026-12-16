@@ -5,7 +5,7 @@ one Firestore record to `feedback/{id}` first and, if they added a screenshot, t
 it to `feedback/{id}/screenshot.png` (or `.jpg`, `.webp`) in Cloud Storage, at the path the
 record names. A Cloud Function then files each record as a GitHub issue. Why, and what was
 weighed:
-[ENG-004](../../docs/engineering-decisions/eng-004-proposed-product-owner-feedback-through-firebase.md).
+[ENG-004](../../docs/engineering-decisions/eng-004-accepted-product-owner-feedback-through-firebase.md).
 
 | File | What it is |
 | --- | --- |

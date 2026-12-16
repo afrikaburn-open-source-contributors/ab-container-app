@@ -195,6 +195,10 @@ So, here:
   characters at most.
 - **A change of product intent cites the decision record** that records the product
   owners' decision.
+- **An engineering decision record (`ENG-NNN`) is merged as `accepted`**, in the same pull
+  request that adds it: merging accepts it, so no follow-up pull request flips it.
+  `proposed` is only for a record meant to stay open after merging
+  ([`docs/engineering-decisions/README.md`](docs/engineering-decisions/README.md) §Status).
 - **Issues:** `needs-triage` means unreviewed; `needs-decision` means the product owners
   must decide first. Taxonomy: [`docs/triage.md`](docs/triage.md).
 - **No new tooling layers without discussion.** Suggest, don't add.
