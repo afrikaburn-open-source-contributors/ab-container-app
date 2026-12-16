@@ -10,7 +10,7 @@ weighed:
 | File | What it is |
 | --- | --- |
 | `firestore.rules` | The browser may create a feedback record of exactly the right shape, and do nothing else. `meta/` is the function's alone. |
-| `storage.rules` | The browser may upload the one screenshot a record names, after the record: 2 MB at most, an image, no other metadata, and only while all screenshots together stay within 500 MB. Nothing else. |
+| `storage.rules` | The browser may upload the one screenshot a record names, after the record: 2 MB at most, an image, no custom metadata, and only while all screenshots together stay within 500 MB. Nothing else. |
 | `firebase.json`, `.firebaserc` | The project (`ab-container-demo`), Firestore in `africa-south1`, the rules, the function and the emulators. |
 | `firestore.indexes.json` | No indexes: nothing queries the records from the browser. |
 | `functions/` | The Cloud Functions that file the issues, and replace each screenshot's download token and count its size. |
@@ -37,9 +37,8 @@ pnpm test:rules      # starts both emulators, runs test/*.test.ts, stops them
 pnpm typecheck
 ```
 
-Two tests are skipped on purpose: the Storage emulator doesn't pass `cacheControl` or
-`contentLanguage` to the rules, so it can't show the rules refusing them. The Storage rules
-read Firestore (the record, the quota), which is why both emulators run together.
+The Storage rules read Firestore (the record, the quota), which is why both emulators run
+together.
 
 The tests run against the made-up project `demo-ab-container`. A `demo-` project never
 reaches a real one, so they need no sign-in and touch nothing live.
@@ -69,9 +68,17 @@ until they run, an uploaded screenshot keeps the download token its uploader was
 nothing counts towards the 500 MB.
 
 The Storage rules read Firestore, and in a real project that needs a permission the
-first deploy offers to grant: say yes. After deploying, upload one screenshot through the
-demo to check a real upload still passes the metadata checks, which the emulator can only
-partly show.
+first deploy offers to grant: say yes. It is offered only at an interactive terminal; a
+deploy from a script skips it silently, and every upload is then refused. To grant it by
+hand, give `service-<project number>@gcp-sa-firebasestorage.iam.gserviceaccount.com` the
+role `roles/firebaserules.firestoreServiceAgent`. After deploying, upload one screenshot
+through the demo to check it arrives.
+
+The emulator is more lenient than the real service about what the Storage rules may read:
+it treats `request.resource` as a plain map. The real service gives the rules only the
+documented properties (`name`, `bucket`, `metadata`, `size`, `contentType`), and reading
+anything else refuses the upload. So the rules use only those. And there `metadata` is null,
+not an empty map, when an upload sets no custom metadata, so the rules check for null first.
 
 App Check, which keeps out requests that don't come from the demo, is switched on in the
 Firebase console. The rules can't check it.

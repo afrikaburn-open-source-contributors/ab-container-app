@@ -455,8 +455,8 @@ describe("storage: the metadata on an upload", () => {
     await assertSucceeds(upload(pngPath, png, "image/png"));
   });
 
-  // What Firebase's real service sets on every upload before the rules run (seen on a real
-  // upload to the demo project). The emulator leaves both empty, so they are sent here.
+  // What Firebase's real service sets on every upload (seen on a real upload to the demo
+  // project). The rules can't see these fields there, so they must not stop an upload.
   test("accepts the disposition and encoding Firebase's service sets itself", async () => {
     await assertSucceeds(
       upload(pngPath, png, "image/png", {
@@ -466,34 +466,13 @@ describe("storage: the metadata on an upload", () => {
     );
   });
 
-  test("rejects a contentDisposition", async () => {
-    await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "attachment; filename=a.html" }));
-  });
-
-  test("rejects an inline disposition that names another file", async () => {
-    await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "inline; filename*=utf-8''invoice.html" }));
-    await assertFails(upload(pngPath, png, "image/png", { contentDisposition: "attachment; filename*=utf-8''screenshot.png" }));
-  });
-
-  test("rejects a contentEncoding", async () => {
-    await assertFails(upload(pngPath, png, "image/png", { contentEncoding: "gzip" }));
-  });
-
   test("rejects custom metadata", async () => {
     await assertFails(upload(pngPath, png, "image/png", { customMetadata: { note: "hello" } }));
   });
 
-  // The rules refuse these two as well, but the emulator never passes them to the rules,
-  // so an upload that sets them succeeds here. Skipped rather than left to pass wrongly.
-  const notInEmulator = "the Storage emulator doesn't pass cacheControl or contentLanguage to the rules";
-
-  test("rejects a cacheControl", { skip: notInEmulator }, async () => {
-    await assertFails(upload(pngPath, png, "image/png", { cacheControl: "public, max-age=31536000" }));
-  });
-
-  test("rejects a contentLanguage", { skip: notInEmulator }, async () => {
-    await assertFails(upload(pngPath, png, "image/png", { contentLanguage: "en" }));
-  });
+  // There are no tests that refuse a download name, encoding, caching or language: on the
+  // real service the rules can't see those fields (request.resource has only name, bucket,
+  // metadata, size and contentType), so a rule about them would only hold in the emulator.
 });
 
 describe("storage: the 500 MB quota", () => {

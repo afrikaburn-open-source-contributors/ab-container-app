@@ -55,7 +55,7 @@ site can be read by anyone.
     [`prototype/src/lib/feedback.ts`](../../prototype/src/lib/feedback.ts), with every
     field within its limit and `createdAt` set to the server's time;
   - then, only if that document exists and names it, uploading its one screenshot: a PNG,
-    JPEG or WebP of at most 2 MB, with no metadata of its own, while the total stays
+    JPEG or WebP of at most 2 MB, with no custom metadata, while the total stays
     under 500 MB. The document is written first so a file can't be uploaded with nothing
     to show for it.
 

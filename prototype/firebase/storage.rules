@@ -9,8 +9,9 @@ rules_version = '2';
 //     can't be used to host anything that isn't a screenshot for a piece of feedback;
 //   - nothing is there yet, so a screenshot can't be replaced;
 //   - it is a png, jpg or webp of at most 2 MB, with a type that matches its ending;
-//   - it sets no other metadata (no download name, encoding, caching or language, no custom
-//     fields), so a file can't be dressed up to be served as something else;
+//   - it sets no custom metadata fields. (The rules can't see its download name, encoding,
+//     caching or language: on the real service request.resource carries only name, bucket,
+//     metadata, size and contentType. The type is what matters, and it is checked.)
 //   - it keeps all screenshots together within 500 MB, by the running total the Cloud
 //     Function keeps in Firestore at meta/usage.
 // The browser can't read, list, replace or delete a file, its own included. The function in
@@ -40,7 +41,7 @@ service firebase.storage {
         // MAX_SCREENSHOT_BYTES: at most 2 MB.
         && request.resource.size <= 2 * 1024 * 1024
         && matchingType(file, request.resource.contentType)
-        && noExtraMetadata(file)
+        && noCustomMetadata()
         && recordNamesFile(id, file)
         && withinQuota();
     }
@@ -55,25 +56,13 @@ service firebase.storage {
         || (file == 'screenshot.webp' && type == 'image/webp');
   }
 
-  // A field that is absent, null or empty. `get` with a default, because a field that was
-  // never set may be missing from request.resource altogether.
-  function unset(field) {
-    return request.resource.get(field, null) in [null, ''];
-  }
-
-  // Only contentType, which matchingType checks, plus the two values Firebase's own service
-  // fills in on every upload before these rules run: an inline disposition naming the file
-  // itself, and the "identity" encoding. Nothing a browser can choose gets through: no other
-  // download name, no attachment, no gzip. (The emulator leaves both empty, so the tests
-  // send them explicitly.) The emulator doesn't pass cacheControl or contentLanguage to the
-  // rules, so the tests can't prove those two; the checks stand for the real service.
-  function noExtraMetadata(file) {
-    return (unset('contentDisposition')
-            || request.resource.contentDisposition == "inline; filename*=utf-8''" + file)
-      && (unset('contentEncoding') || request.resource.contentEncoding == 'identity')
-      && unset('cacheControl')
-      && unset('contentLanguage')
-      && request.resource.get('metadata', {}).size() == 0;
+  // No custom metadata fields. Only the documented properties of request.resource are used
+  // (https://firebase.google.com/docs/reference/security/storage#resource): the emulator
+  // treats it as a plain map and accepts more, such as .get() and contentDisposition, but on
+  // the real service reading those errors, and an error refuses every upload. On the real
+  // service metadata is null when the upload sets none, so it is checked for null first.
+  function noCustomMetadata() {
+    return request.resource.metadata == null || request.resource.metadata.size() == 0;
   }
 
   // The record exists and its `screenshot` is this file. firestore.rules only lets a record
