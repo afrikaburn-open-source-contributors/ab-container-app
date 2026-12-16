@@ -29,9 +29,10 @@ const DECIDE_EVENT = "ab-containers:decide";
 
 const EMPTY: FeedbackDraft = { kind: "bug", title: "", note: "", name: "", verdict: "" };
 
-/** Text that is never read into a record: the tag itself and its popover, and anything a
- *  person can type into. */
-const NOT_PROPOSAL_TEXT = ".q-wrap, input, textarea, select, [contenteditable]";
+/** Text that is never read into a record: the tag itself and its popover, anything a person
+ *  can type into, and buttons' captions (a row of day buttons is not the proposal). A
+ *  choice's button is kept: its caption is the choice the tag is about. */
+const NOT_PROPOSAL_TEXT = ".q-wrap, input, textarea, select, [contenteditable], button:not(.choice-btn)";
 
 /** The visible words inside `root`, skipping NOT_PROPOSAL_TEXT. Walks the text nodes rather
  *  than reading textContent, which would include a controlled textarea's typed value. */
@@ -41,20 +42,50 @@ function wordsIn(root: Element): string {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.parentElement?.closest(NOT_PROPOSAL_TEXT)) parts.push(n.nodeValue ?? "");
   }
-  return parts.join(" ").replace(/\s+/g, " ").trim();
+  return parts
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?)])/g, "$1")
+    .replace(/\(\s+/g, "(")
+    .trim();
 }
 
-/** The proposal a "Proposed" tag belongs to: the nearest block around the tag that has words
- *  of its own, those words, and the tag's own qualifier ("Proposed · two days"). */
+const HEADINGS = "h1, h2, h3, h4";
+
+/** The proposal a "Proposed" tag belongs to: the block it is about, that block's words with
+ *  the tag's qualifier ("Proposed · two days"), and the tag itself.
+ *  - In a banner, the whole banner: its title and its text.
+ *  - On a line of its own, what follows it: the next thing with words, by its heading if it
+ *    has one. Such a tag is about the screen, so the screen's title goes first.
+ *  - Otherwise the nearest block around it with words of its own. A word or two ("Reminders")
+ *    says little alone, so the screen's title goes first then too. */
 function proposalFor(button: Element): { block: Element; text: string; tag: HTMLElement | null } {
   const wrap = button.closest(".q-wrap") ?? button;
   const tag = wrap.querySelector<HTMLElement>(".cx-q");
   const qualifier = (tag?.textContent ?? "").replace(/^\s*Proposed\s*[·:]?\s*/i, "").trim();
-  let block: Element = wrap.parentElement ?? wrap;
-  for (let i = 0; i < 4 && wordsIn(block).length < 12 && block.parentElement && !block.matches("main, body"); i++) {
-    block = block.parentElement;
+  let block: Element = wrap.closest(".cx-banner") ?? wrap.parentElement ?? wrap;
+  let words = wordsIn(block);
+  let aboutScreen = false;
+  if (!words) {
+    for (let next = block.nextElementSibling; next; next = next.nextElementSibling) {
+      const heading = next.matches(HEADINGS) ? next : next.querySelector(HEADINGS);
+      const found = wordsIn(heading ?? next);
+      if (found) {
+        block = next;
+        words = found;
+        aboutScreen = true;
+        break;
+      }
+    }
   }
-  const words = wordsIn(block);
+  while (!words && block.parentElement && !block.matches("main, body, .body")) {
+    block = block.parentElement;
+    words = wordsIn(block);
+  }
+  const screen = (wrap.closest(".cx.app, .main")?.querySelector(".cx-appbar .ttl, .cx-cbar .ttl")?.textContent ?? "").trim();
+  if (screen && (aboutScreen || words.split(" ").length < 4) && !words.toLowerCase().includes(screen.toLowerCase())) {
+    words = words ? `${screen}: ${words}` : screen;
+  }
   const text = qualifier && !words.includes(qualifier) ? `${words} (${qualifier})` : words;
   return { block, text: text.trim(), tag };
 }
