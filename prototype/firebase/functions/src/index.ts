@@ -154,7 +154,9 @@ const storageSteps: StorageEventSteps = {
   logError: (message, fields) => logger.error(message, fields),
 };
 
-const storageOptions = { region: REGION, retry: false, maxInstances: 2, memory: "128MiB", timeoutSeconds: 30 } as const;
+// 256 MiB, not 128: loading firebase-admin alone takes about 150 MiB, and at 128 MiB both
+// functions were killed on start, so no screenshot was ever counted towards the 500 MB.
+const storageOptions = { region: REGION, retry: false, maxInstances: 2, memory: "256MiB", timeoutSeconds: 30 } as const;
 
 export const feedbackScreenshotFinalized = onObjectFinalized(storageOptions, async (event) => {
   await onScreenshotFinalized({ name: event.data.name, size: event.data.size }, storageSteps);
