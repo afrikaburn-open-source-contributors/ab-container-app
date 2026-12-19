@@ -132,7 +132,7 @@ This package uses **npm**, not the demo's pnpm: Cloud Functions' build installs 
 | --- | --- | --- |
 | `firebase-functions` | 7.4.0 | Defines the Firestore and Storage triggers, secrets and parameters. |
 | `firebase-admin` | 14.6.0 | Reads and writes the record, the counts and the screenshot's metadata. |
-| `typescript` (dev) | 6.0.3 | Compiles `src/` to `lib/`; the same version as the demo. |
+| `typescript` (dev) | 7.0.2 | Compiles `src/` to `lib/`; the same version as the demo. |
 | `@types/node` (dev) | 22.20.8 | Types for the Node 22 runtime. |
 
 GitHub is called with `node:crypto` (to sign the App's token) and the built-in `fetch`, so
