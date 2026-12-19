@@ -102,7 +102,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: prototype/firebase/pnpm-lock.yaml
 
-      # actions/setup-java v5.7.0 (the Firestore and Storage emulators run on Java)
+      # actions/setup-java v6.3.0 (the Firestore and Storage emulators run on Java)
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
