@@ -106,7 +106,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       # The security rules are the boundary (ENG-004): every rule has a test that the
       # emulators run, accepting the one valid shape and refusing everything else.

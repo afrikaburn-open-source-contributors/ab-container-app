@@ -27,8 +27,8 @@ the rules don't accept fails the tests.
 
 ## Testing the rules
 
-Needs Node 22.6 or later, pnpm and Java 21 or later (the emulators are Java, and
-firebase-tools 15.39 needs 21). The first run downloads the emulators.
+Needs Node 22.6 or later, pnpm and Java 25 or later (the emulators are Java, and
+firebase-tools 16 needs 25). The first run downloads the emulators.
 
 ```bash
 cd prototype/firebase
