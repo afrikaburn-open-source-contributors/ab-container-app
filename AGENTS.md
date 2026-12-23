@@ -202,6 +202,10 @@ So, here:
 - **Issues:** `needs-triage` means unreviewed; `needs-decision` means the product owners
   must decide first. Taxonomy: [`docs/triage.md`](docs/triage.md).
 - **No new tooling layers without discussion.** Suggest, don't add.
+  The one agreed skill is `review-pr`
+  ([`.claude/skills/review-pr/`](.claude/skills/review-pr/SKILL.md)): when someone asks for
+  a pull request review, follow it. Its `SKILL.md` is shared with `ab-contributors-app` and `ab-gas-app`,
+  so change it in all three. A review it posts never counts as a maintainer's.
 
 ## Git
 
